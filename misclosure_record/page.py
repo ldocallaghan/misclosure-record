@@ -160,7 +160,7 @@ def latest_html(td: TrackData) -> str:
     server = r["server"]
     what = server["version"] or (server["commit"] or "")[:12] or "unknown"
     pkgs = ", ".join(f"{k} {v}" for k, v in r["packages"].items())
-    tools = ", ".join(f"{k} {v}" for k, v in r["tools"].items())
+    tools = "; ".join(f"{k}: {v}" for k, v in r["tools"].items())
     facts = [
         ("Server", f"{server['package'] or td.entry.id} {what} ({server['source']})"),
         ("Python", r["python"] or "unknown"),
