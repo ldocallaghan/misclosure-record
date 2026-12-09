@@ -1,0 +1,179 @@
+name: Record
+
+on:
+  schedule:
+    # 05:17 UTC. GitHub names the start of every hour as a time of high load.
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: record
+  cancel-in-progress: false
+
+jobs:
+  # The list of tracks, from entries/. Refuses an entry without `told`.
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      run_id: ${{ steps.plan.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - id: plan
+        run: |
+          uv run --locked python -m misclosure_record plan >> "$GITHUB_OUTPUT"
+          echo "run_id=gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
+  # misclosure's own test server with its two faulty tools.
+  canary:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Canary
+        env:
+          RUN_ID: ${{ needs.plan.outputs.run_id }}
+        run: >-
+          uv run --locked python -m misclosure_record canary
+          --run-id "$RUN_ID" --work "$RUNNER_TEMP/canary" --out out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: canary
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # One job per track. These jobs install and run other people's code, so
+  # they can only read the repository, hold no secrets and keep no token.
+  # Each hands its record to the commit job as an artefact.
+  track:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.timeout }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - if: matrix.r
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          r-version: "4.6.2"
+          use-public-rspm: true
+      - if: matrix.rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - name: Run the track
+        env:
+          RUN_ID: ${{ needs.plan.outputs.run_id }}
+          ENTRY: ${{ matrix.entry }}
+          TRACK: ${{ matrix.track }}
+        run: >-
+          uv run --locked python -m misclosure_record run-track
+          --entry "$ENTRY" --track "$TRACK" --run-id "$RUN_ID"
+          --work "$RUNNER_TEMP/track" --out out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: record-${{ matrix.entry }}-${{ matrix.track }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Runs no server code. Checks each artefact against the schema, stamps the
+  # canary's result on every record and commits them.
+  commit:
+    needs: [plan, canary, track]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      # with no artefact at all, assemble writes a record that is not complete
+      # for every track
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/artefacts
+      - name: Check and add the records
+        env:
+          RUN_ID: ${{ needs.plan.outputs.run_id }}
+        run: >-
+          uv run --locked python -m misclosure_record assemble
+          --artifacts "$RUNNER_TEMP/artefacts" --records records --run-id "$RUN_ID"
+      - name: Commit
+        env:
+          RUN_ID: ${{ needs.plan.outputs.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add records
+          git commit --quiet -m "Records of run $RUN_ID"
+          for _ in 1 2 3; do
+            git pull --quiet --rebase origin main && git push --quiet origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
+
+  # Builds the page from records/ only and publishes it.
+  pages:
+    needs: commit
+    if: always() && needs.commit.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv run --locked python -m misclosure_record build-page --records records --out site
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
