@@ -1,5 +1,6 @@
 id: pypsamcp
 name: pypsa-mcp
+held: true
 repository: https://github.com/open-energy-transition/pypsa-mcp
 told: https://github.com/open-energy-transition/pypsa-mcp/pull/1
 # the highest Python in the package's classifiers

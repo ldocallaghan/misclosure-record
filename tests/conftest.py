@@ -26,7 +26,7 @@ def ids(rep: dict[str, Any]) -> list[str]:
 
 
 def artefact(
-    entry: str = "pypsamcp",
+    entry: str = "powermcp-pypsa",
     track: str = "release",
     run_id: str = "run-1",
     time_utc: str = "2026-12-09T05:17:00Z",
@@ -41,7 +41,7 @@ def artefact(
         "time_utc": time_utc,
         "entry": entry,
         "track": track,
-        "server": {"package": "pypsamcp", "version": version, "commit": None, "source": "pypi"},
+        "server": {"package": "powermcp", "version": version, "commit": None, "source": "pypi"},
         "python": "3.13.13",
         "packages": packages if packages is not None else {"pypsa": "1.4.0", "fastmcp": "4.2.8"},
         "tools": {},
@@ -52,6 +52,10 @@ def artefact(
         "cases_expected": None,
         "cases_run": None,
         "values_compared": None,
+        "table_cells": None,
+        "scalars": None,
+        "other_checks": None,
+        "table_cells_by_call": None,
         "values_equal": None,
         "values_within_tolerance": None,
         "values_not_equal": None,

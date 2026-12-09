@@ -59,6 +59,7 @@ class Entry:
     tracks: dict[str, Track]
     timeout_minutes: int
     needs: tuple[str, ...] = field(default=())
+    held: bool = False
 
 
 def _require(data: dict[str, Any], key: str, kind: type, where: str) -> Any:
@@ -147,10 +148,22 @@ def parse_entry(data: dict[str, Any], settings: Settings, where: str) -> Entry:
         tracks=tracks,
         timeout_minutes=int(data.get("timeout_minutes", 30)),
         needs=tuple(str(n) for n in data.get("needs", [])),
+        held=_held(data, where),
     )
 
 
-def load_entries(root: Path = ROOT, settings: Settings | None = None) -> list[Entry]:
+def _held(data: dict[str, Any], where: str) -> bool:
+    held = data.get("held", False)
+    if not isinstance(held, bool):
+        raise ConfigError(f"{where}: `held` must be true or false")
+    return held
+
+
+def load_entries(
+    root: Path = ROOT, settings: Settings | None = None, include_held: bool = False
+) -> list[Entry]:
+    """The entries, checked. A held entry is checked and then left out: no plan, no
+    job, no record and no section on the page."""
     settings = settings or load_settings(root)
     entries = []
     for path in sorted((root / "entries").glob("*.yaml")):
@@ -158,6 +171,8 @@ def load_entries(root: Path = ROOT, settings: Settings | None = None) -> list[En
         entry = parse_entry(data, settings, path.name)
         if f"{entry.id}.yaml" != path.name:
             raise ConfigError(f"{path.name}: the file name must be the entry id")
+        if entry.held and not include_held:
+            continue
         entries.append(entry)
     return entries
 
