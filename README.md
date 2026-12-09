@@ -99,6 +99,14 @@ uv run python -m misclosure_record build-page --records local/records --out site
 
 `tests/rule_removal.py` removes each rule of the record from a copy of the code, one at a time, and checks that a test fails.
 
+## If the schedule stops
+
+GitHub turns off scheduled workflows in a public repository after 60 days with no repository activity. The page then shows gaps up to the reader's date. To turn the schedule on again:
+
+```bash
+gh workflow enable record.yml
+```
+
 ## What it does not check
 
 - Whether the model is right. The reference is a direct run of the same model with the same inputs; misclosure checks that the server returns what the model computed.
