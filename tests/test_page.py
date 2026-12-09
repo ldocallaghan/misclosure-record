@@ -31,21 +31,21 @@ def build(tmp_path: Path, recs: list[dict]) -> tuple[str, dict]:
 
 def test_a_complete_record_shows_its_counts(tmp_path):
     html, data = build(tmp_path, [stored()])
-    assert "Values compared</th><td>403" in html
-    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["state"] == "differs"
+    assert "Values compared, all kinds</th><td>403" in html
+    assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["state"] == "differs"
 
 
 def test_a_record_that_is_not_complete_shows_no_counts(tmp_path):
     html, data = build(tmp_path, [stored(fixture=None)])
-    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["state"] == "incomplete"
-    assert "Values compared" not in html
+    assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["state"] == "incomplete"
+    assert "Values compared, all kinds" not in html
     assert "Stage <code>install</code>" in html
 
 
 def test_an_invalid_record_shows_no_counts_and_the_page_says_why(tmp_path):
     html, data = build(tmp_path, [stored(valid=False)])
-    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["state"] == "invalid"
-    assert "Values compared" not in html
+    assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["state"] == "invalid"
+    assert "Values compared, all kinds" not in html
     assert "The newest run is invalid" in html
 
 
@@ -53,7 +53,7 @@ def test_a_change_of_version_marks_the_day(tmp_path):
     a = stored(time_utc="2026-12-08T05:17:00Z", packages={"pypsa": "1.2.4"})
     b = stored(time_utc="2026-12-09T05:17:00Z", packages={"pypsa": "1.4.0"})
     _, data = build(tmp_path, [a, b])
-    days = data["tracks"]["pypsamcp/release"]
+    days = data["tracks"]["powermcp-pypsa/release"]
     assert days["2026-12-08"]["changed"] == []
     assert days["2026-12-09"]["changed"] == ["package pypsa: 1.2.4 to 1.4.0"]
 
@@ -62,7 +62,7 @@ def test_a_change_of_server_version_marks_the_day(tmp_path):
     a = stored(time_utc="2026-12-08T05:17:00Z", version="0.2.0")
     b = stored(time_utc="2026-12-09T05:17:00Z", version="0.2.1")
     _, data = build(tmp_path, [a, b])
-    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["changed"] == [
+    assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["changed"] == [
         "server version: 0.2.0 to 0.2.1"
     ]
 
@@ -124,3 +124,20 @@ def test_the_builder_refuses_an_entry_without_told(tmp_path, tree):
     (tmp_path / "records").mkdir()
     with pytest.raises(ConfigError, match="told"):
         page.build(tmp_path / "records", tmp_path / "site", root=tree)
+
+
+def test_the_counts_say_what_values_compared_counts(tmp_path):
+    r = stored()
+    html, _ = build(tmp_path, [r])
+    assert f"Table cells</th><td>{r['table_cells']}" in html
+    assert f"Scalars</th><td>{r['scalars']}" in html
+    assert f"Other checks: equality, presence, keys</th><td>{r['other_checks']}" in html
+    by_call = ", ".join(f"{k} {v}" for k, v in sorted(r["table_cells_by_call"].items()))
+    assert f"Table cells by tool</th><td>{by_call}" in html
+
+
+def test_a_held_entry_has_no_section_on_the_page(tmp_path):
+    held = stored(entry="pypsamcp")
+    html, data = build(tmp_path, [stored(), held])
+    assert not any(k.startswith("pypsamcp/") for k in data["tracks"])
+    assert "pypsamcp" not in html and "pypsa-mcp" not in html

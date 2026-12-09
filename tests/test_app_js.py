@@ -39,6 +39,21 @@ def test_a_day_without_a_record_is_a_gap():
     assert [c["state"] for c in cells] == ["equal", "gap", "differs"]
 
 
+def test_days_before_the_first_record_are_not_gaps():
+    data = {
+        "2026-12-07": {"state": "equal", "changed": [], "file": "a.json"},
+        "2026-12-09": {"state": "equal", "changed": [], "file": "b.json"},
+    }
+    cells = js(f"app.cells({json.dumps(data)}, new Date('2026-12-09T12:00:00Z'), 5)")
+    assert [c["state"] for c in cells] == ["before", "before", "equal", "gap", "equal"]
+    assert cells[0]["label"] == "before the first record"
+
+
+def test_a_track_with_no_record_is_before_its_first_record():
+    cells = js("app.cells({}, new Date('2026-12-09T12:00:00Z'), 3)")
+    assert [c["state"] for c in cells] == ["before"] * 3
+
+
 def test_gaps_continue_to_today_when_runs_stop():
     data = {"2026-12-01": {"state": "equal", "changed": [], "file": "a.json"}}
     cells = js(f"app.cells({json.dumps(data)}, new Date('2026-12-09T12:00:00Z'), 10)")

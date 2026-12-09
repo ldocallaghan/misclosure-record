@@ -8,6 +8,7 @@ const LABELS = {
   incomplete: "run not complete",
   invalid: "run invalid: the canary did not hold",
   gap: "no record",
+  before: "before the first record",
 };
 
 // The UTC dates of the `count` days that end today, oldest first.
@@ -20,10 +21,15 @@ function lastDays(today, count) {
   return out;
 }
 
-// One cell per day: the day's record, or a gap.
+// One cell per day: the day's record; a gap when a day after the track's first
+// record has none; and before the first record, a cell that says so.
 function cells(days, today, count) {
+  const first = Object.keys(days).sort()[0];
   return lastDays(today, count).map((day) => {
     const rec = days[day];
+    if (!rec && (first === undefined || day < first)) {
+      return { day, state: "before", label: LABELS.before, changed: [], file: null };
+    }
     if (!rec) return { day, state: "gap", label: LABELS.gap, changed: [], file: null };
     return { day, state: rec.state, label: LABELS[rec.state], changed: rec.changed, file: rec.file };
   });
