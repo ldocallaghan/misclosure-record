@@ -4,7 +4,7 @@ Each decision below has its reason.
 
 ## Two tracks
 
-`release` installs the newest version on PyPI, which is what `pip install` gives a user that day. `main` installs the head of the default branch, which shows a fix before it is released. Both resolve every other package fresh, so a record moves when a dependency moves even when the server's own code does not. An entry may have one track. kite-mcp has one, `pinned`, at the commits misclosure's own CI uses.
+`release` installs the newest version on PyPI, which is what `pip install` gives a user that day. `main` installs the head of the default branch, which shows a fix before it is released. Both resolve every other package fresh, so a record moves when a dependency moves even when the server's own code does not. An entry may have one track. An entry with `held: true` is checked and then left out of the plan, the records and the page, until the line is removed. kite-mcp has one, `pinned`, at the commits misclosure's own CI uses.
 
 Each entry names its Python: the highest version the project declares or tests. Records state the exact version installed.
 
@@ -35,12 +35,13 @@ Tool calls that fail do not make a run incomplete. They are a result, and the re
 
 See the README for the fields. Two choices need a reason:
 
+- **Values compared** is misclosure's total over three kinds of value: table cells, scalars, and other checks (equality, presence, and the keys of a table or object). The record keeps each kind, and the table cells by tool, so the page can say what its figure counts. For kite-mcp this total is larger than the 17,394 table cells that misclosure's own CI checks through `get_table`: the record also counts the cells from `run_scenario`, the scalars of each run's info block, and the other checks.
 - **Values equal** is not a figure misclosure prints. The record takes it as values compared, less values within a declared tolerance, less failures of kind `value`, `type` and `json_precision`. misclosure counts each compared value once and gives each of those failures for one compared value. Other kinds (`missing`, `extra`, `duplicate`, `client`) are counted apart, because they do not stand for one compared value. Tool call failures are counted from failures of kind `error`. misclosure's report leaves out the setup steps when they have no failure, so the record does not give a total of calls.
 - **The full package list** is stored once per distinct list, in `records/inventory/<sha256>.txt`, and each record holds the hash. The misclosure line in the list names the repository and commit from `record.yaml`, because misclosure is installed from a local clone.
 
 ## Gaps
 
-The page does not decide which days had a run. The builder embeds the newest record of each day, and the reader's browser draws the last 60 days ending on its own date. A day without a record is a gap even when the workflow has stopped and the page has not been built since. The page also states the time of the newest record, and how many days before today it was.
+The page does not decide which days had a run. The builder embeds the newest record of each day, and the reader's browser draws the last 60 days ending on its own date. A day without a record, after the track's first record, is a gap, even when the workflow has stopped and the page has not been built since. A day before the track's first record is drawn as before the first record, so a new track does not look like one that stopped. The page also states the time of the newest record, and how many days before today it was.
 
 ## A change of versions
 
@@ -48,7 +49,7 @@ The builder compares each record with the one before it on the same track: the s
 
 ## How long records are kept
 
-Records are kept for good. In the two local runs of 9 December 2026 a record file was 1,433 bytes on average and an inventory 1,685 bytes, and an inventory is stored once until its list changes. Seven tracks a day for a year is 2,555 records, about 3.7 MB at that size. GitHub recommends source repositories of at most 1 GB and published sites of at most 1 GB ([limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). The page shows 60 days; the files hold the rest.
+Records are kept for good. In the two local runs of 9 December 2026 a record file was 1,433 bytes on average and an inventory 1,685 bytes, and an inventory is stored once until its list changes. Seven tracks a day for a year would be 2,555 records, about 3.7 MB at that size. GitHub recommends source repositories of at most 1 GB and published sites of at most 1 GB ([limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). The page shows 60 days; the files hold the rest.
 
 Artefacts are kept for 7 days (`retention-days: 7`). Their contents are in the commit.
 

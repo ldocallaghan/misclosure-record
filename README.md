@@ -11,14 +11,15 @@ For each entry, misclosure's cases for that server run against the reference the
 - the date and time in UTC, the entry and the track;
 - the server's version or commit, the Python version, the versions of the packages named in the entry, and the SHA-256 of the full package list, which is stored in `records/inventory/`;
 - the cases run, of the cases expected;
-- the values compared, the values equal bit for bit, the values within a declared tolerance, and the values not equal by kind (`value`, `type`, `json_precision`);
+- the values compared, and what they are: table cells, with the number from each tool, scalars, and other checks (equality, presence, and the keys of a table or object);
+- the values equal bit for bit, the values within a declared tolerance, and the values not equal by kind (`value`, `type`, `json_precision`);
 - other failures by kind (`missing`, `extra`, `duplicate`, `client`);
 - the tool calls that failed, with the first one's error text;
 - whether the run is complete, and if it is not, the stage that failed;
 - the misclosure version and commit, and the commit of this repository;
 - whether the run's canary held.
 
-Every count comes from misclosure's `conformance.json`. Values equal is values compared, less values within a tolerance, less failures of kind `value`, `type` and `json_precision`. Each failure of those kinds is one compared value.
+Every count comes from misclosure's `conformance.json`. Values compared is misclosure's total of all three kinds, so it is larger than a count of table cells alone. Values equal is values compared, less values within a tolerance, less failures of kind `value`, `type` and `json_precision`. Each failure of those kinds is one compared value.
 
 ## How a run works
 
@@ -48,7 +49,7 @@ Each run also runs `tests/fixtures/faults.yaml` from misclosure's repository. It
 
 Each entry has one section per track. Each track has:
 
-- a strip of the last 60 days, one cell per day, newest on the right. A cell shows the newest record of that day: every value equal and no call failed; values not equal or calls failed; run not complete; run invalid. A cell with no fill is a day with no record. A bar along the bottom of a cell marks a day whose server or package versions differ from the record before. Each cell links to its record file.
+- a strip of the last 60 days, one cell per day, newest on the right. A cell shows the newest record of that day: every value equal and no call failed; values not equal or calls failed; run not complete; run invalid. A cell with an outline and no fill is a day with no record, after the track's first record. A cell with only a dotted line under it is a day before the track's first record. A bar along the bottom of a cell marks a day whose server or package versions differ from the record before. Each cell links to its record file.
 - the newest record: its counts, the time since which every record has had the same result, and the versions installed.
 
 Your browser works out the gaps from today's date and the list of records. A day shows as a gap even when no run has happened since, and the page states the time of the newest record and how many days ago that was.
@@ -80,7 +81,11 @@ tracks:
 
 `{python}` is the Python of the track's environment and `{work}` is its working folder. A `pinned` track names a `commit` and the `setup` commands that build the server.
 
-An entry for a repository that another account owns is refused unless `told` names an issue or pull request in that repository where its maintainers were told about the cases. The workflow, the assembler and the page builder all refuse it.
+An entry for a repository that another account owns is refused unless it has `told`. The workflow, the assembler and the page builder all refuse it.
+
+`told` names the issue or pull request in that repository where its maintainers were first told about the cases and what they found. After that, the record publishes each day's result for the entry with no further notice to anyone.
+
+To hold an entry, add the line `held: true` to its file. A held entry is still checked, and gets no track in the plan, no job, no record and no section on the page. To release it, delete that line.
 
 3. Run `uv run pytest`, then a local run (below).
 
