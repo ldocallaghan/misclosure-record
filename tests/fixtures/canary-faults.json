@@ -1,0 +1,304 @@
+{
+ "cases": [
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [
+    {
+     "kind": "value",
+     "literal": "115.76250000000003",
+     "message": "server wrote 115.76250000000003: a different double",
+     "output": "405cf0cccccccccf",
+     "reference": "405cf0ccccccccce",
+     "where": "step 1 grow_faulty: rows[year=3].value"
+    }
+   ],
+   "id": "one_ulp",
+   "other_checks": 0,
+   "passed": false,
+   "scalars": 0,
+   "table_cells": 22
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [],
+   "id": "one_ulp_tolerated",
+   "other_checks": 0,
+   "passed": true,
+   "scalars": 0,
+   "table_cells": 22
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [
+    {
+     "kind": "json_precision",
+     "literal": "0.107",
+     "message": "server wrote 0.107: the reference rounded to the digits written",
+     "output": "3fbb645a1cac0831",
+     "reference": "3fbb645a1cac0832",
+     "where": "step 1 grow_short_json: rows[year=1].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.11449",
+     "message": "server wrote 0.11449: the reference rounded to the digits written",
+     "output": "3fbd4f3775b81301",
+     "reference": "3fbd4f3775b81302",
+     "where": "step 1 grow_short_json: rows[year=2].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.1225043",
+     "message": "server wrote 0.1225043: the reference rounded to the digits written",
+     "output": "3fbf5c711a1e8f37",
+     "reference": "3fbf5c711a1e8f38",
+     "where": "step 1 grow_short_json: rows[year=3].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.131079601",
+     "message": "server wrote 0.131079601: the reference rounded to the digits written",
+     "output": "3fc0c73763bbde8a",
+     "reference": "3fc0c73763bbde8b",
+     "where": "step 1 grow_short_json: rows[year=4].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.14025517307",
+     "message": "server wrote 0.14025517307: the reference rounded to the digits written",
+     "output": "3fc1f3e1aab719a3",
+     "reference": "3fc1f3e1aab719a5",
+     "where": "step 1 grow_short_json: rows[year=5].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.1500730351849",
+     "message": "server wrote 0.1500730351849: the reference rounded to the digits written",
+     "output": "3fc33597dd10b798",
+     "reference": "3fc33597dd10b79a",
+     "where": "step 1 grow_short_json: rows[year=6].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.160578147647843",
+     "message": "server wrote 0.160578147647843: the reference rounded to the digits written",
+     "output": "3fc48dd3224cc472",
+     "reference": "3fc48dd3224cc474",
+     "where": "step 1 grow_short_json: rows[year=7].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.171818617983192",
+     "message": "server wrote 0.171818617983192: the reference rounded to the digits written",
+     "output": "3fc5fe27088a7609",
+     "reference": "3fc5fe27088a760c",
+     "where": "step 1 grow_short_json: rows[year=8].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.183845921242016",
+     "message": "server wrote 0.183845921242016: the reference rounded to the digits written",
+     "output": "3fc788435d9e64c7",
+     "reference": "3fc788435d9e64b7",
+     "where": "step 1 grow_short_json: rows[year=9].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.196715135728957",
+     "message": "server wrote 0.196715135728957: the reference rounded to the digits written",
+     "output": "3fc92df6294ac2da",
+     "reference": "3fc92df6294ac2ce",
+     "where": "step 1 grow_short_json: rows[year=10].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.210485195229984",
+     "message": "server wrote 0.210485195229984: the reference rounded to the digits written",
+     "output": "3fcaf12dcae708d0",
+     "reference": "3fcaf12dcae708c4",
+     "where": "step 1 grow_short_json: rows[year=11].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.225219158896082",
+     "message": "server wrote 0.225219158896082: the reference rounded to the digits written",
+     "output": "3fccd3fb3cf2161b",
+     "reference": "3fccd3fb3cf2162d",
+     "where": "step 1 grow_short_json: rows[year=12].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.240984500018808",
+     "message": "server wrote 0.240984500018808: the reference rounded to the digits written",
+     "output": "3fced89481363b88",
+     "reference": "3fced89481363b92",
+     "where": "step 1 grow_short_json: rows[year=13].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.257853415020125",
+     "message": "server wrote 0.257853415020125: the reference rounded to the digits written",
+     "output": "3fd080ab9c2b1833",
+     "reference": "3fd080ab9c2b1831",
+     "where": "step 1 grow_short_json: rows[year=14].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.275903154071534",
+     "message": "server wrote 0.275903154071534: the reference rounded to the digits written",
+     "output": "3fd1a865b3e66e64",
+     "reference": "3fd1a865b3e66e5e",
+     "where": "step 1 grow_short_json: rows[year=15].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.315881521096499",
+     "message": "server wrote 0.315881521096499: the reference rounded to the digits written",
+     "output": "3fd4376720a14ae9",
+     "reference": "3fd4376720a14ae8",
+     "where": "step 1 grow_short_json: rows[year=17].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.337993227573254",
+     "message": "server wrote 0.337993227573254: the reference rounded to the digits written",
+     "output": "3fd5a1ae58ac9548",
+     "reference": "3fd5a1ae58ac9545",
+     "where": "step 1 grow_short_json: rows[year=18].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.361652753503382",
+     "message": "server wrote 0.361652753503382: the reference rounded to the digits written",
+     "output": "3fd7255197338b44",
+     "reference": "3fd7255197338b3e",
+     "where": "step 1 grow_short_json: rows[year=19].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.386968446248618",
+     "message": "server wrote 0.386968446248618: the reference rounded to the digits written",
+     "output": "3fd8c4174d4e311f",
+     "reference": "3fd8c4174d4e3126",
+     "where": "step 1 grow_short_json: rows[year=20].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.414056237486022",
+     "message": "server wrote 0.414056237486022: the reference rounded to the digits written",
+     "output": "3fda7fe5bbad43f9",
+     "reference": "3fda7fe5bbad43f4",
+     "where": "step 1 grow_short_json: rows[year=21].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.443040174110043",
+     "message": "server wrote 0.443040174110043: the reference rounded to the digits written",
+     "output": "3fdc5ac52ca77955",
+     "reference": "3fdc5ac52ca7795a",
+     "where": "step 1 grow_short_json: rows[year=22].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.474052986297746",
+     "message": "server wrote 0.474052986297746: the reference rounded to the digits written",
+     "output": "3fde56e2562e13bf",
+     "reference": "3fde56e2562e13c4",
+     "where": "step 1 grow_short_json: rows[year=23].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.507236695338589",
+     "message": "server wrote 0.507236695338589: the reference rounded to the digits written",
+     "output": "3fe03b487339ee6e",
+     "reference": "3fe03b487339ee6b",
+     "where": "step 1 grow_short_json: rows[year=24].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.54274326401229",
+     "message": "server wrote 0.54274326401229: the reference rounded to the digits written",
+     "output": "3fe15e271f21d398",
+     "reference": "3fe15e271f21d396",
+     "where": "step 1 grow_short_json: rows[year=25].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.58073529249315",
+     "message": "server wrote 0.58073529249315: the reference rounded to the digits written",
+     "output": "3fe295622e1c83ad",
+     "reference": "3fe295622e1c83ae",
+     "where": "step 1 grow_short_json: rows[year=26].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.621386762967671",
+     "message": "server wrote 0.621386762967671: the reference rounded to the digits written",
+     "output": "3fe3e2667e23a164",
+     "reference": "3fe3e2667e23a160",
+     "where": "step 1 grow_short_json: rows[year=27].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.664883836375408",
+     "message": "server wrote 0.664883836375408: the reference rounded to the digits written",
+     "output": "3fe546ba779be273",
+     "reference": "3fe546ba779be270",
+     "where": "step 1 grow_short_json: rows[year=28].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.711425704921686",
+     "message": "server wrote 0.711425704921686: the reference rounded to the digits written",
+     "output": "3fe6c3ffd7058433",
+     "reference": "3fe6c3ffd7058435",
+     "where": "step 1 grow_short_json: rows[year=29].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "0.761225504266204",
+     "message": "server wrote 0.761225504266204: the reference rounded to the digits written",
+     "output": "3fe85bf596b68ae4",
+     "reference": "3fe85bf596b68ae7",
+     "where": "step 1 grow_short_json: rows[year=30].value"
+    },
+    {
+     "kind": "json_precision",
+     "literal": "10.2447683510587",
+     "message": "server wrote 10.2447683510587: the reference rounded to the digits written",
+     "output": "40247d5246fdc933",
+     "reference": "40247d5246fdc93d",
+     "where": "step 1 grow_short_json: doubling_time"
+    }
+   ],
+   "id": "short_json",
+   "other_checks": 0,
+   "passed": false,
+   "scalars": 1,
+   "table_cells": 62
+  }
+ ],
+ "note": "misclosure's conformance.json, with only totals and cases kept",
+ "totals": {
+  "cases": 3,
+  "cases_failed": 2,
+  "client_numbers_checked": 109,
+  "failures": 31,
+  "failures_by_kind": {
+   "json_precision": 30,
+   "value": 1
+  },
+  "other_checks": 0,
+  "scalars": 1,
+  "table_cells": 106,
+  "table_cells_by_call": {
+   "grow_faulty": 44,
+   "grow_short_json": 62
+  },
+  "values_compared": 107,
+  "within_tolerance": 1
+ }
+}

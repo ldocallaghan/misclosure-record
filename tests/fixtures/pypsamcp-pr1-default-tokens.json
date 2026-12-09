@@ -1,0 +1,247 @@
+{
+ "cases": [
+  {
+   "calls": 4,
+   "error": null,
+   "failures": [
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 1 query_components: components[row 0].v_mag_pu_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 1 query_components: components[row 1].v_mag_pu_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 1 query_components: components[row 2].v_mag_pu_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 2 query_components: components[row 0].p_nom_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got '-Infinity'",
+     "output": "'-Infinity'",
+     "reference": "fff0000000000000",
+     "where": "step 2 query_components: components[row 0].e_sum_min"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 2 query_components: components[row 0].e_sum_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 2 query_components: components[row 0].lifetime"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 2 query_components: components[row 1].p_nom_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got '-Infinity'",
+     "output": "'-Infinity'",
+     "reference": "fff0000000000000",
+     "where": "step 2 query_components: components[row 1].e_sum_min"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 2 query_components: components[row 1].e_sum_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 2 query_components: components[row 1].lifetime"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 0].s_nom_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 0].lifetime"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got '-Infinity'",
+     "output": "'-Infinity'",
+     "reference": "fff0000000000000",
+     "where": "step 4 query_components: components[row 0].v_ang_min"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 0].v_ang_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 1].s_nom_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 1].lifetime"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got '-Infinity'",
+     "output": "'-Infinity'",
+     "reference": "fff0000000000000",
+     "where": "step 4 query_components: components[row 1].v_ang_min"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 1].v_ang_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 2].s_nom_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 2].lifetime"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got '-Infinity'",
+     "output": "'-Infinity'",
+     "reference": "fff0000000000000",
+     "where": "step 4 query_components: components[row 2].v_ang_min"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got 'Infinity'",
+     "output": "'Infinity'",
+     "reference": "7ff0000000000000",
+     "where": "step 4 query_components: components[row 2].v_ang_max"
+    }
+   ],
+   "id": "built_with_tools",
+   "other_checks": 0,
+   "passed": false,
+   "scalars": 0,
+   "table_cells": 248
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [],
+   "id": "power_flow",
+   "other_checks": 2,
+   "passed": true,
+   "scalars": 0,
+   "table_cells": 12
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [],
+   "id": "optimisation",
+   "other_checks": 1,
+   "passed": true,
+   "scalars": 3,
+   "table_cells": 15
+  },
+  {
+   "calls": 25,
+   "error": null,
+   "failures": [],
+   "id": "statistics",
+   "other_checks": 9,
+   "passed": true,
+   "scalars": 16,
+   "table_cells": 0
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [],
+   "id": "optimisation_deprecated_tool",
+   "other_checks": 0,
+   "passed": true,
+   "scalars": 1,
+   "table_cells": 15
+  },
+  {
+   "calls": 3,
+   "error": null,
+   "failures": [],
+   "id": "imported_network",
+   "other_checks": 1,
+   "passed": true,
+   "scalars": 5,
+   "table_cells": 320
+  }
+ ],
+ "note": "misclosure's conformance.json, with only totals and cases kept",
+ "totals": {
+  "cases": 6,
+  "cases_failed": 1,
+  "client_numbers_checked": 1013,
+  "failures": 23,
+  "failures_by_kind": {
+   "type": 23
+  },
+  "other_checks": 13,
+  "scalars": 25,
+  "table_cells": 610,
+  "table_cells_by_call": {
+   "query_components": 248,
+   "run_optimization": 15,
+   "run_powerflow": 12,
+   "run_simulation": 335
+  },
+  "values_compared": 648,
+  "within_tolerance": 0
+ }
+}

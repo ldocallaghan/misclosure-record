@@ -1,0 +1,253 @@
+{
+ "cases": [
+  {
+   "calls": 32,
+   "error": null,
+   "failures": [
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 3 model=m add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 3 model=o add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 3 model=d add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 4 model=m add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 4 model=o add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 4 model=d add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 5 model=m add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 5 model=o add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 5 model=d add_bus"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.p_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 6 model=m add_generator"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.p_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 6 model=o add_generator"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.p_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 6 model=d add_generator"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.p_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 7 model=m add_generator"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.p_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 7 model=o add_generator"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.p_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 7 model=d add_generator"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 9 model=m add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 9 model=o add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 9 model=d add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 10 model=m add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 10 model=o add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 10 model=d add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 11 model=m add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 11 model=o add_line"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.component_data.s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "setup step 11 model=d add_line"
+    }
+   ],
+   "id": "setup",
+   "other_checks": 0,
+   "passed": false,
+   "scalars": 0,
+   "table_cells": 0
+  },
+  {
+   "calls": 4,
+   "error": null,
+   "failures": [
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.components[0].v_mag_pu_max; JSON cannot represent NaN or Infinity",
+     "where": "step 1 query_components"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.components[0].p_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "step 2 query_components"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (inf) at $.components[0].s_nom_max; JSON cannot represent NaN or Infinity",
+     "where": "step 4 query_components"
+    }
+   ],
+   "id": "built_with_tools",
+   "other_checks": 0,
+   "passed": false,
+   "scalars": 0,
+   "table_cells": 7
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [],
+   "id": "power_flow",
+   "other_checks": 2,
+   "passed": true,
+   "scalars": 0,
+   "table_cells": 12
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [],
+   "id": "optimisation",
+   "other_checks": 1,
+   "passed": true,
+   "scalars": 3,
+   "table_cells": 15
+  },
+  {
+   "calls": 25,
+   "error": null,
+   "failures": [
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (nan) at $.result.Load,-; JSON cannot represent NaN or Infinity",
+     "where": "step 1 metric=capacity_factor get_statistics"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (nan) at $.result.Load,-; JSON cannot represent NaN or Infinity",
+     "where": "step 10 k=Generator,- get_statistics"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (nan) at $.result.Load,-; JSON cannot represent NaN or Infinity",
+     "where": "step 10 k=Line,AC get_statistics"
+    },
+    {
+     "kind": "error",
+     "message": "expected error=False: Tool result contains a non-finite float (nan) at $.result.Load,-; JSON cannot represent NaN or Infinity",
+     "where": "step 10 k=Load,- get_statistics"
+    }
+   ],
+   "id": "statistics",
+   "other_checks": 8,
+   "passed": false,
+   "scalars": 13,
+   "table_cells": 0
+  },
+  {
+   "calls": 1,
+   "error": null,
+   "failures": [],
+   "id": "optimisation_deprecated_tool",
+   "other_checks": 0,
+   "passed": true,
+   "scalars": 1,
+   "table_cells": 15
+  },
+  {
+   "calls": 3,
+   "error": null,
+   "failures": [],
+   "id": "imported_network",
+   "other_checks": 1,
+   "passed": true,
+   "scalars": 5,
+   "table_cells": 320
+  }
+ ],
+ "note": "misclosure's conformance.json, with only totals and cases kept",
+ "totals": {
+  "cases": 7,
+  "cases_failed": 3,
+  "client_numbers_checked": 446,
+  "failures": 31,
+  "failures_by_kind": {
+   "error": 31
+  },
+  "other_checks": 12,
+  "scalars": 22,
+  "table_cells": 369,
+  "table_cells_by_call": {
+   "query_components": 7,
+   "run_optimization": 15,
+   "run_powerflow": 12,
+   "run_simulation": 335
+  },
+  "values_compared": 403,
+  "within_tolerance": 0
+ }
+}

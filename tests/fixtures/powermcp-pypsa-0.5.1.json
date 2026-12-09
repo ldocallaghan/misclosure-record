@@ -1,0 +1,79 @@
+{
+ "cases": [
+  {
+   "calls": 3,
+   "error": null,
+   "failures": [
+    {
+     "kind": "type",
+     "message": "expected a double, got None",
+     "output": "None",
+     "reference": "7ff0000000000000",
+     "where": "step 2 g=g0 get_component_details: result.p_nom_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got None",
+     "output": "None",
+     "reference": "NaN",
+     "where": "step 2 g=g0 get_component_details: result.p_set"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got None",
+     "output": "None",
+     "reference": "7ff0000000000000",
+     "where": "step 2 g=g1 get_component_details: result.p_nom_max"
+    },
+    {
+     "kind": "type",
+     "message": "expected a double, got None",
+     "output": "None",
+     "reference": "NaN",
+     "where": "step 2 g=g1 get_component_details: result.p_set"
+    }
+   ],
+   "id": "network_info",
+   "other_checks": 0,
+   "passed": false,
+   "scalars": 15,
+   "table_cells": 0
+  },
+  {
+   "calls": 6,
+   "error": null,
+   "failures": [],
+   "id": "power_flow",
+   "other_checks": 3,
+   "passed": true,
+   "scalars": 12,
+   "table_cells": 0
+  },
+  {
+   "calls": 7,
+   "error": null,
+   "failures": [],
+   "id": "optimisation",
+   "other_checks": 2,
+   "passed": true,
+   "scalars": 23,
+   "table_cells": 0
+  }
+ ],
+ "note": "misclosure's conformance.json, with only totals and cases kept",
+ "totals": {
+  "cases": 3,
+  "cases_failed": 1,
+  "client_numbers_checked": 270,
+  "failures": 4,
+  "failures_by_kind": {
+   "type": 4
+  },
+  "other_checks": 5,
+  "scalars": 50,
+  "table_cells": 0,
+  "table_cells_by_call": {},
+  "values_compared": 55,
+  "within_tolerance": 0
+ }
+}

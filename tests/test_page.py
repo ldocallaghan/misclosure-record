@@ -1,0 +1,126 @@
+"""Rules 1, 2, 5 and 6 on the page: states, version changes, escaping and hosts."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from misclosure_record import page
+from misclosure_record.config import ConfigError
+from misclosure_record.schema import dump
+
+from .conftest import stored
+
+
+def write(records: Path, rec: dict) -> None:
+    d = records / rec["entry"] / rec["track"]
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{rec['time_utc'].replace('-', '').replace(':', '')}.json").write_text(dump(rec))
+
+
+def build(tmp_path: Path, recs: list[dict]) -> tuple[str, dict]:
+    records = tmp_path / "records"
+    records.mkdir(exist_ok=True)
+    for r in recs:
+        write(records, r)
+    out = tmp_path / "site"
+    data = page.build(records, out)
+    return (out / "index.html").read_text(), data
+
+
+def test_a_complete_record_shows_its_counts(tmp_path):
+    html, data = build(tmp_path, [stored()])
+    assert "Values compared</th><td>403" in html
+    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["state"] == "differs"
+
+
+def test_a_record_that_is_not_complete_shows_no_counts(tmp_path):
+    html, data = build(tmp_path, [stored(fixture=None)])
+    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["state"] == "incomplete"
+    assert "Values compared" not in html
+    assert "Stage <code>install</code>" in html
+
+
+def test_an_invalid_record_shows_no_counts_and_the_page_says_why(tmp_path):
+    html, data = build(tmp_path, [stored(valid=False)])
+    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["state"] == "invalid"
+    assert "Values compared" not in html
+    assert "The newest run is invalid" in html
+
+
+def test_a_change_of_version_marks_the_day(tmp_path):
+    a = stored(time_utc="2026-12-08T05:17:00Z", packages={"pypsa": "1.2.4"})
+    b = stored(time_utc="2026-12-09T05:17:00Z", packages={"pypsa": "1.4.0"})
+    _, data = build(tmp_path, [a, b])
+    days = data["tracks"]["pypsamcp/release"]
+    assert days["2026-12-08"]["changed"] == []
+    assert days["2026-12-09"]["changed"] == ["package pypsa: 1.2.4 to 1.4.0"]
+
+
+def test_a_change_of_server_version_marks_the_day(tmp_path):
+    a = stored(time_utc="2026-12-08T05:17:00Z", version="0.2.0")
+    b = stored(time_utc="2026-12-09T05:17:00Z", version="0.2.1")
+    _, data = build(tmp_path, [a, b])
+    assert data["tracks"]["pypsamcp/release"]["2026-12-09"]["changed"] == [
+        "server version: 0.2.0 to 0.2.1"
+    ]
+
+
+def test_strings_from_records_are_escaped(tmp_path):
+    r = stored()
+    r["first_failed_call"]["message"] = "<script>alert(1)</script> {{data}}"
+    r["python"] = "<img src=x onerror=alert(1)>"
+    html, _ = build(tmp_path, [r])
+    assert "<script>alert" not in html and "<img" not in html
+    assert "&lt;script&gt;alert(1)&lt;/script&gt; {{data}}" in html
+    embedded = re.search(r'<script id=data type="application/json">(.*?)</script>', html, re.S)
+    assert embedded and "<" not in embedded.group(1)
+    json.loads(embedded.group(1))
+
+
+def test_the_page_names_no_other_host_for_scripts_styles_or_fonts(tmp_path):
+    html, _ = build(tmp_path, [stored()])
+    assert "Content-Security-Policy" in html and "default-src 'none'" in html
+    for tag in re.findall(r"<(?:script|link|img|iframe)[^>]*>", html):
+        assert "http" not in tag, tag
+    for name in ("app.js", "style.css"):
+        text = (tmp_path / "site" / name).read_text()
+        assert "http" not in text and "@import" not in text and "url(" not in text
+
+
+def test_the_page_states_the_time_of_the_newest_record(tmp_path):
+    a = stored(time_utc="2026-12-08T05:17:00Z")
+    b = stored(time_utc="2026-12-09T05:17:00Z")
+    html, data = build(tmp_path, [a, b])
+    assert data["newest"] == "2026-12-09T05:17:00Z"
+    assert "Newest record: <strong>2026-12-09T05:17:00Z</strong>" in html
+
+
+def test_markup_in_the_embedded_data_is_escaped(tmp_path):
+    # a version change carries text from a record into the embedded JSON
+    a = stored(time_utc="2026-12-08T05:17:00Z", packages={"pypsa": "1.2.4"})
+    b = stored(time_utc="2026-12-09T05:17:00Z", packages={"pypsa": "</script><script>x()"})
+    html, data = build(tmp_path, [a, b])
+    assert "<script>x()" not in html
+    embedded = re.search(r'<script id=data type="application/json">(.*?)</script>', html, re.S)
+    assert embedded and "<" not in embedded.group(1)
+    assert json.loads(embedded.group(1)) == data
+
+
+def test_since_counts_back_through_records_of_the_same_state(tmp_path):
+    a = stored(time_utc="2026-12-07T05:17:00Z", fixture=None)
+    b = stored(time_utc="2026-12-08T05:17:00Z")
+    c = stored(time_utc="2026-12-09T05:17:00Z")
+    html, _ = build(tmp_path, [a, b, c])
+    assert "The same in every record since 2026-12-08T05:17:00Z" in html
+
+
+def test_the_builder_refuses_an_entry_without_told(tmp_path, tree):
+    path = tree / "entries" / "powermcp-pypsa.yaml"
+    path.write_text(
+        "\n".join(x for x in path.read_text().splitlines() if not x.startswith("told:"))
+    )
+    (tmp_path / "records").mkdir()
+    with pytest.raises(ConfigError, match="told"):
+        page.build(tmp_path / "records", tmp_path / "site", root=tree)
