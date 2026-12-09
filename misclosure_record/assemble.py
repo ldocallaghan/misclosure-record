@@ -1,4 +1,4 @@
-"""Check the files the run jobs handed over and add them to records/.
+"""Check the files the run jobs uploaded and add them to records/.
 
 This runs in the job that can write to the repository, and it runs no
 server code. It reads each artefact through the schema, writes the checked

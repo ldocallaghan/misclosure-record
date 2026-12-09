@@ -1,4 +1,4 @@
-"""The canary: misclosure's own test server, with its faulty tools.
+"""The canary: misclosure's own test server, with its tools that have known faults.
 
 Each run checks two case files from misclosure's repository:
 
@@ -6,7 +6,7 @@ Each run checks two case files from misclosure's repository:
   value) and `grow_short_json` (doubles written with 15 significant digits)
   must give exactly the failures listed in canary/expected.yaml, and no
   others;
-- `examples/testserver/cases.yaml`, the same server's correct tool, which
+- `examples/testserver/cases.yaml`, the same server's tool `grow`, which
   must pass.
 
 If either check does not hold, the canary is not valid, and every record

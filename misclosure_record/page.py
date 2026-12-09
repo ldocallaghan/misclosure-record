@@ -38,12 +38,12 @@ def state(r: dict[str, Any]) -> str:
         return "invalid"
     if not r["complete"]:
         return "incomplete"
-    clean = (
+    all_equal = (
         r["values_equal"] == r["values_compared"]
         and r["calls_failed"] == 0
         and not any(r["other_failures"].values())
     )
-    return "equal" if clean else "differs"
+    return "equal" if all_equal else "differs"
 
 
 def versions_of(r: dict[str, Any]) -> dict[str, str]:

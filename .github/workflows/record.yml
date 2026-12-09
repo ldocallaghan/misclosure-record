@@ -34,7 +34,7 @@ jobs:
           uv run --locked python -m misclosure_record plan >> "$GITHUB_OUTPUT"
           echo "run_id=gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
-  # misclosure's own test server with its two faulty tools.
+  # misclosure's own test server with its two tools that have known faults.
   canary:
     needs: plan
     runs-on: ubuntu-24.04
