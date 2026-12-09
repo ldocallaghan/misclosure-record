@@ -1,0 +1,45 @@
+{
+ "calls_failed": null,
+ "canary": {
+  "reason": null,
+  "run_id": "gh-48414095944-1",
+  "valid": true
+ },
+ "cases_expected": null,
+ "cases_run": null,
+ "complete": false,
+ "duration_seconds": 84,
+ "entry": "kite-mcp",
+ "first_failed_call": null,
+ "inventory_sha256": null,
+ "misclosure": {
+  "commit": "036479f3df40444fef993b4e660fb1eadabb844b",
+  "version": "0.1.1"
+ },
+ "other_checks": null,
+ "other_failures": null,
+ "packages": {},
+ "python": null,
+ "record_commit": "7b19c076a6780c5a146bec074e1ca81c14ee8f2c",
+ "run_id": "gh-48414095944-1",
+ "scalars": null,
+ "schema": 1,
+ "server": {
+  "commit": "49a3f006d4a8939825cbc8eb671131dc252adc9d",
+  "package": null,
+  "source": "pinned",
+  "version": null
+ },
+ "stage": "setup",
+ "stage_error": "...SHA256 sums checked\n* DONE (data.table)\n* installing *binary* package \u2018cli\u2019 ...\n* package \u2018cli\u2019 successfully unpacked and SHA256 sums checked\n* DONE (cli)\n* installing *binary* package \u2018jsonlite\u2019 ...\n* package \u2018jsonlite\u2019 successfully unpacked and SHA256 sums checked\n* DONE (jsonlite)\n* installing *binary* package \u2018remotes\u2019 ...\n* package \u2018remotes\u2019 successfully unpacked and SHA256 sums checked\n* DONE (remotes)\n* installing *binary* package \u2018diffobj\u2019 ...\n* package \u2018diffobj\u2019 successfully unpacked and SHA256 sums checked\n* DONE (diffobj)\n* installing *binary* package \u2018desc\u2019 ...\n* package \u2018desc\u2019 successfully unpacked and SHA256 sums checked\n* DONE (desc)\n* installing *binary* package \u2018lifecycle\u2019 ...\n* package \u2018lifecycle\u2019 successfully unpacked and SHA256 sums checked\n* DONE (lifecycle)\n* installing *binary* package \u2018processx\u2019 ...\n* package \u2018processx\u2019 successfully unpacked and SHA256 sums checked\n* DONE (processx)\n* installing *binary* package \u2018callr\u2019 ...\n* package \u2018callr\u2019 successfully unpacked and SHA256 sums checked\n* DONE (callr)\n* installing *binary* package \u2018waldo\u2019 ...\n* package \u2018waldo\u2019 successfully unpacked and SHA256 sums checked\n* DONE (waldo)\n* installing *binary* package \u2018pkgbuild\u2019 ...\n* package \u2018pkgbuild\u2019 successfully unpacked and SHA256 sums checked\n* DONE (pkgbuild)\n* installing *binary* package \u2018pkgload\u2019 ...\n* package \u2018pkgload\u2019 successfully unpacked and SHA256 sums checked\n* DONE (pkgload)\n* installing *binary* package \u2018testthat\u2019 ...\n* package \u2018testthat\u2019 successfully unpacked and SHA256 sums checked\n* DONE (testthat)\n\nThe downloaded source packages are in\n\t\u2018/tmp/Rtmpu1SiK6/downloaded_packages\u2019\nWarning message:\nIn utils::packageDescription(\"KITE\") : no package 'KITE' was found\nUsing bundled GitHub PAT. Please add your own PAT using `gitcreds::gitcreds_set()`\nError: Failed to install 'unknown package' from GitHub:\n  cannot open URL 'https://api.github.com/repos/julianhinz/KITE/contents/DESCRIPTION?ref=5995dd1e67803d0a499b2badbd8c3d859e08fdc5'\nExecution halted",
+ "table_cells": null,
+ "table_cells_by_call": null,
+ "time_utc": "2026-12-09T22:06:16Z",
+ "tools": {},
+ "track": "pinned",
+ "valid": true,
+ "values_compared": null,
+ "values_equal": null,
+ "values_not_equal": null,
+ "values_within_tolerance": null
+}
