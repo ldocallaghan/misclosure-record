@@ -1,0 +1,41 @@
+# The failures misclosure's test server must give in tests/fixtures/faults.yaml,
+# and no others. Written from a run of misclosure 0.1.0 at commit 9cc4ab2:
+#
+# - one_ulp: grow_faulty moves the year-3 value up by 1 ulp;
+# - one_ulp_tolerated: the same output with a declared tolerance, which passes;
+# - short_json: grow_short_json writes every double with 15 significant digits.
+#   Years 0 and 16 keep their bits at 15 digits, so they are not listed.
+#
+# Write it again from a run when record.yaml moves misclosure to another commit.
+failures:
+  - "one_ulp | value | step 1 grow_faulty: rows[year=3].value"
+  - "short_json | json_precision | step 1 grow_short_json: doubling_time"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=10].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=11].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=12].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=13].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=14].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=15].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=17].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=18].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=19].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=1].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=20].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=21].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=22].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=23].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=24].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=25].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=26].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=27].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=28].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=29].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=2].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=30].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=3].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=4].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=5].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=6].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=7].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=8].value"
+  - "short_json | json_precision | step 1 grow_short_json: rows[year=9].value"
