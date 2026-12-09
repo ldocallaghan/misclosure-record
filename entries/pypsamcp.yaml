@@ -1,0 +1,18 @@
+id: pypsamcp
+name: pypsa-mcp
+repository: https://github.com/open-energy-transition/pypsa-mcp
+told: https://github.com/open-energy-transition/pypsa-mcp/pull/1
+# the highest Python in the package's classifiers
+python: "3.13"
+cases: examples/pypsamcp/cases.yaml
+env:
+  AUDIT_PYTHON: "{python}"
+  PYPSAMCP_PYTHON: "{python}"
+versions: [pypsamcp, fastmcp, mcp, pypsa, linopy, highspy, pandas, numpy]
+tracks:
+  release:
+    package: pypsamcp
+    install: [highspy]
+  main:
+    package: pypsamcp
+    install: [highspy]

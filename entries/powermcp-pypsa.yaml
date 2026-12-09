@@ -1,0 +1,17 @@
+id: powermcp-pypsa
+name: PowerMCP, PyPSA server
+repository: https://github.com/Power-Agent/PowerMCP
+told: https://github.com/Power-Agent/PowerMCP/issues/158
+# the highest Python in the repository's test workflow
+python: "3.14"
+cases: examples/powermcp-pypsa/cases.yaml
+env:
+  AUDIT_PYTHON: "{python}"
+versions: [powermcp, mcp, pypsa, linopy, highspy, pandas, numpy]
+tracks:
+  release:
+    package: powermcp
+    install: [highspy]
+  main:
+    package: powermcp
+    install: [highspy]

@@ -1,0 +1,18 @@
+# Settings shared by every entry.
+
+# The GitHub account that owns this record. An entry for a repository of
+# another owner needs `told`: the issue or pull request where its
+# maintainers were told.
+owner: ldocallaghan
+
+# misclosure, at one commit, for every track and for the canary. The cases
+# are read from this checkout too.
+misclosure:
+  repository: https://github.com/ldocallaghan/misclosure
+  commit: 9cc4ab2309c5981e1f5db38f59dbe2a903ffd79d
+
+# Python for the canary.
+python: "3.14"
+
+# Days shown in each track's strip on the page.
+days: 60

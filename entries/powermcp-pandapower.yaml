@@ -1,0 +1,15 @@
+id: powermcp-pandapower
+name: PowerMCP, pandapower server
+repository: https://github.com/Power-Agent/PowerMCP
+told: https://github.com/Power-Agent/PowerMCP/issues/158
+# the highest Python in the repository's test workflow
+python: "3.14"
+cases: examples/powermcp-pandapower/cases.yaml
+env:
+  AUDIT_PYTHON: "{python}"
+versions: [powermcp, mcp, pandapower, numba, pandas, numpy, scipy]
+tracks:
+  release:
+    package: powermcp
+  main:
+    package: powermcp

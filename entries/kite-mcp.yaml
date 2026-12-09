@@ -1,0 +1,26 @@
+id: kite-mcp
+name: kite-mcp
+repository: https://github.com/ldocallaghan/kite-mcp
+# the highest Python in misclosure's test workflow
+python: "3.14"
+cases: examples/kite/cases.yaml
+# the workflow sets up R and Rust for this entry
+needs: [r, rust]
+timeout_minutes: 45
+env:
+  KITE_MCP_DIR: "{work}/kite-mcp"
+  KITE_MCP_BIN: "{work}/kite-mcp/target/release/kite-mcp"
+versions: [mcp]
+version_commands:
+  R: [Rscript, --vanilla, -e, "cat(R.version.string)"]
+  KITE: [Rscript, -e, "d <- utils::packageDescription('KITE'); cat(d$Version, d$RemoteSha)"]
+  rustc: [rustc, --version]
+tracks:
+  # kite-mcp at one commit, and KITE at the commit kite-mcp pins
+  pinned:
+    commit: 49a3f006d4a8939825cbc8eb671131dc252adc9d
+    setup:
+      - [git, clone, --quiet, https://github.com/ldocallaghan/kite-mcp, "{work}/kite-mcp"]
+      - [git, -C, "{work}/kite-mcp", checkout, --quiet, "{commit}"]
+      - [cargo, build, --release, --quiet, --manifest-path, "{work}/kite-mcp/Cargo.toml"]
+      - [Rscript, "{work}/kite-mcp/scripts/install-r-deps.R"]
