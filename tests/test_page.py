@@ -141,3 +141,34 @@ def test_a_held_entry_has_no_section_on_the_page(tmp_path):
     html, data = build(tmp_path, [stored(), held])
     assert not any(k.startswith("pypsamcp/") for k in data["tracks"])
     assert "pypsamcp" not in html and "pypsa-mcp" not in html
+
+
+def test_a_failed_record_then_a_good_one_on_the_same_day_marks_the_day(tmp_path):
+    a = stored(time_utc="2026-12-09T05:17:00Z", fixture=None)
+    b = stored(time_utc="2026-12-09T06:40:00Z")
+    _, data = build(tmp_path, [a, b])
+    day = data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]
+    assert day["state"] == "differs" and day["mixed"] is True
+    assert day["file"].endswith("20261209T064000Z.json")
+    assert day["records"] == [
+        {"time": "2026-12-09T05:17:00Z", "state": "incomplete"},
+        {"time": "2026-12-09T06:40:00Z", "state": "differs"},
+    ]
+
+
+def test_two_records_in_the_same_state_do_not_mark_the_day(tmp_path):
+    a = stored(time_utc="2026-12-09T05:17:00Z")
+    b = stored(time_utc="2026-12-09T06:40:00Z")
+    _, data = build(tmp_path, [a, b])
+    day = data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]
+    assert day["mixed"] is False and len(day["records"]) == 2
+
+
+def test_a_day_with_one_record_is_not_marked(tmp_path):
+    _, data = build(tmp_path, [stored()])
+    assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["mixed"] is False
+
+
+def test_the_legend_explains_the_mark(tmp_path):
+    html, _ = build(tmp_path, [stored()])
+    assert "<span class='swatch mixed'></span> the day also holds a record" in html

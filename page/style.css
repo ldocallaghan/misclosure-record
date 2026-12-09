@@ -36,6 +36,8 @@ code { font-size: 0.9em; overflow-wrap: anywhere; }
 .cell.gap { background: #fff; outline: 1px solid var(--gapline); outline-offset: -1px; }
 .cell.before { background: none; border-bottom: 2px dotted var(--line); }
 .cell.changed { box-shadow: inset 0 -5px 0 var(--changed); }
+.cell.mixed { box-shadow: inset 0 5px 0 var(--changed); }
+.cell.changed.mixed { box-shadow: inset 0 -5px 0 var(--changed), inset 0 5px 0 var(--changed); }
 .swatch { display: inline-block; width: 0.9rem; height: 0.9rem; vertical-align: -0.1rem; }
 .swatch.equal { background: var(--equal); }
 .swatch.differs { background: var(--differs); }
@@ -44,6 +46,7 @@ code { font-size: 0.9em; overflow-wrap: anywhere; }
 .swatch.gap { outline: 1px solid var(--gapline); outline-offset: -1px; }
 .swatch.before { border-bottom: 2px dotted var(--line); }
 .swatch.changed { box-shadow: inset 0 -4px 0 var(--changed); outline: 1px solid var(--line); outline-offset: -1px; }
+.swatch.mixed { box-shadow: inset 0 4px 0 var(--changed); outline: 1px solid var(--line); outline-offset: -1px; }
 .legend { list-style: none; padding: 0; }
 .latest { margin: 0.5rem 0 0.25rem; }
 .counts { border-collapse: collapse; margin: 0.25rem 0; }

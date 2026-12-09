@@ -59,3 +59,45 @@ def test_gaps_continue_to_today_when_runs_stop():
     cells = js(f"app.cells({json.dumps(data)}, new Date('2026-12-09T12:00:00Z'), 10)")
     assert [c["state"] for c in cells][-8:] == ["gap"] * 8
     assert js("app.daysSince('2026-12-01T05:17:00Z', new Date('2026-12-09T12:00:00Z'))") == 8
+
+
+def day_cells(data: dict, count: int) -> str:
+    return f"app.cells({json.dumps(data)}, new Date('2026-12-09T23:00:00Z'), {count})"
+
+
+def test_a_mixed_day_is_marked_and_its_title_lists_every_record():
+    data = {
+        "2026-12-09": {
+            "state": "equal",
+            "changed": [],
+            "file": "b.json",
+            "mixed": True,
+            "records": [
+                {"time": "2026-12-09T22:06:16Z", "state": "incomplete"},
+                {"time": "2026-12-09T22:16:04Z", "state": "equal"},
+            ],
+        }
+    }
+    cells = js(day_cells(data, 1))
+    assert cells[0]["mixed"] is True and cells[0]["file"] == "b.json"
+    assert js(f"app.title({day_cells(data, 1)}[0])") == (
+        "2026-12-09: every value equal, no call failed. 2 records this day, oldest first: "
+        "22:06:16 UTC, run not complete; 22:16:04 UTC, every value equal, no call failed"
+    )
+
+
+def test_a_day_that_is_not_mixed_is_not_marked():
+    records = [{"time": "2026-12-09T05:17:00Z", "state": "equal"}]
+    data = {
+        "2026-12-09": {
+            "state": "equal",
+            "changed": [],
+            "file": "a.json",
+            "mixed": False,
+            "records": records,
+        }
+    }
+    assert [c["mixed"] for c in js(day_cells(data, 2))] == [False, False]
+    assert js(f"app.title({day_cells(data, 1)}[0])") == (
+        "2026-12-09: every value equal, no call failed"
+    )

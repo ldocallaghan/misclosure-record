@@ -89,21 +89,29 @@ def load_records(records: Path, entries: list[Entry]) -> list[TrackData]:
 
 
 def track_days(td: TrackData) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """The newest record of each day, with its state and any version change."""
+    """The newest record of each day, with its state and any version change.
+
+    Each day also lists all its records, oldest first, and is mixed when one
+    of them is in a different state from the newest.
+    """
     days: dict[str, Any] = {}
     prev = None
     for path, r in td.records:
         day = r["time_utc"][:10]
         changed = changes(prev, r)
         old = days.get(day, {}).get("changed", [])
+        listed = days.get(day, {}).get("records", [])
         days[day] = {
             "state": state(r),
             "label": LABELS[state(r)],
             "changed": sorted(set(old) | set(changed)),
             "time": r["time_utc"],
             "file": path,
+            "records": [*listed, {"time": r["time_utc"], "state": state(r)}],
         }
         prev = r
+    for d in days.values():
+        d["mixed"] = any(x["state"] != d["state"] for x in d["records"])
     return days, [r for _, r in td.records]
 
 
@@ -259,6 +267,8 @@ def build(
     legend = (
         "".join(f"<li><span class='swatch {k}'></span> {esc(v)}</li>" for k, v in LABELS.items())
         + "<li><span class='swatch changed'></span> a server or package version changed</li>"
+        + "<li><span class='swatch mixed'></span> the day also holds a record in another state;"
+        " the cell shows the newest, and its title lists every record of the day</li>"
     )
 
     values = {

@@ -21,18 +21,39 @@ function lastDays(today, count) {
   return out;
 }
 
-// One cell per day: the day's record; a gap when a day after the track's first
-// record has none; and before the first record, a cell that says so.
+// One cell per day: the day's newest record; a gap when a day after the track's
+// first record has none; and before the first record, a cell that says so.
+// A day is mixed when it also holds a record in another state.
 function cells(days, today, count) {
   const first = Object.keys(days).sort()[0];
   return lastDays(today, count).map((day) => {
     const rec = days[day];
     if (!rec && (first === undefined || day < first)) {
-      return { day, state: "before", label: LABELS.before, changed: [], file: null };
+      return { day, state: "before", label: LABELS.before, changed: [], file: null, mixed: false, records: [] };
     }
-    if (!rec) return { day, state: "gap", label: LABELS.gap, changed: [], file: null };
-    return { day, state: rec.state, label: LABELS[rec.state], changed: rec.changed, file: rec.file };
+    if (!rec) return { day, state: "gap", label: LABELS.gap, changed: [], file: null, mixed: false, records: [] };
+    return {
+      day,
+      state: rec.state,
+      label: LABELS[rec.state],
+      changed: rec.changed,
+      file: rec.file,
+      mixed: rec.mixed === true,
+      records: rec.records || [],
+    };
   });
+}
+
+// The cell's title: the day and its newest state, any version change, and,
+// when the day holds more than one record, each record's time and state.
+function title(c) {
+  let text = c.day + ": " + c.label;
+  if (c.changed.length) text += ". Changed: " + c.changed.join("; ");
+  if (c.records.length > 1) {
+    text += ". " + c.records.length + " records this day, oldest first: " +
+      c.records.map((r) => r.time.slice(11, 19) + " UTC, " + LABELS[r.state]).join("; ");
+  }
+  return text;
 }
 
 // Whole days from the newest record to today.
@@ -51,9 +72,8 @@ function draw(doc, data, today) {
       const el = doc.createElement(c.file ? "a" : "span");
       if (c.file) el.setAttribute("href", "records/" + c.file);
       el.setAttribute("role", "listitem");
-      el.className = "cell " + c.state + (c.changed.length ? " changed" : "");
-      let text = c.day + ": " + c.label;
-      if (c.changed.length) text += ". Changed: " + c.changed.join("; ");
+      el.className = "cell " + c.state + (c.changed.length ? " changed" : "") + (c.mixed ? " mixed" : "");
+      const text = title(c);
       el.setAttribute("title", text);
       el.setAttribute("aria-label", text);
       strip.appendChild(el);
@@ -73,5 +93,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { lastDays, cells, daysSince };
+  module.exports = { lastDays, cells, title, daysSince };
 }

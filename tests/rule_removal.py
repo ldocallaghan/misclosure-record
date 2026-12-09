@@ -58,6 +58,20 @@ REMOVALS = [
         '    if False:\n        return "incomplete"',
     ),
     (
+        R1,
+        "a day with a record in another state before its newest is not marked",
+        "misclosure_record/page.py",
+        '        d["mixed"] = any(x["state"] != d["state"] for x in d["records"])',
+        '        d["mixed"] = False',
+    ),
+    (
+        R1,
+        "the strip drops the mark of a mixed day",
+        "page/app.js",
+        "      mixed: rec.mixed === true,",
+        "      mixed: false,",
+    ),
+    (
         R2,
         "a day without a record is drawn as equal",
         "page/app.js",
