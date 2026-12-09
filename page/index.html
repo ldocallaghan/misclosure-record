@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>misclosure record</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>misclosure record</h1>
+<p>Each day, each server below is installed fresh, as a user would install it that day, and <a href="https://github.com/ldocallaghan/misclosure">misclosure</a> compares every number it returns with a direct run of the model behind it, bit for bit. Every run is published, and a day without a record shows as a gap.</p>
+<p class=newest>Newest record: <strong>{{newest}}</strong> UTC. <span id=age></span></p>
+<p class=canary>{{canary}}</p>
+{{banner}}
+<details><summary>How to read the strips</summary>
+<p>Each strip has one cell per day for the last {{days}} days, newest on the right. A cell shows the newest record of that day. Gaps are worked out in your browser from today's date.</p>
+<ul class=legend>{{legend}}</ul>
+<p>A run is complete only when every expected case ran to its end. A run is invalid when misclosure's own test server, run with the same records, does not give exactly its known failures.</p>
+</details>
+</header>
+<main>
+<noscript><p class=banner>The strips are drawn in your browser from the list of records, so that a day with no record shows as a gap. They need JavaScript. The newest record of each track is shown below without it.</p></noscript>
+{{entries}}
+</main>
+<footer><p>Built from the record files in the <code>records</code> folder of this site's repository, and from nothing else. Each cell and each newest record links to its file.</p></footer>
+<script id=data type="application/json">{{data}}</script>
+<script src="app.js"></script>
+</body>
+</html>
