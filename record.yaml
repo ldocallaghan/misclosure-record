@@ -9,7 +9,7 @@ owner: ldocallaghan
 # are read from this checkout too.
 misclosure:
   repository: https://github.com/ldocallaghan/misclosure
-  commit: 9cc4ab2309c5981e1f5db38f59dbe2a903ffd79d
+  commit: 036479f3df40444fef993b4e660fb1eadabb844b
 
 # Python for the canary.
 python: "3.14"

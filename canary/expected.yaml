@@ -1,5 +1,6 @@
 # The failures misclosure's test server must give in tests/fixtures/faults.yaml,
-# and no others. Written from a run of misclosure 0.1.0 at commit 9cc4ab2:
+# and no others. Written from a run of misclosure 0.1.0 at commit 9cc4ab2, and
+# unchanged in a run of misclosure 0.1.1 at commit 036479f:
 #
 # - one_ulp: grow_faulty moves the year-3 value up by 1 ulp;
 # - one_ulp_tolerated: the same output with a declared tolerance, which passes;
