@@ -79,7 +79,7 @@ tracks:
     package: example-server
 ```
 
-`{python}` is the Python of the track's environment and `{work}` is its working folder. A `pinned` track names a `commit` and the `setup` commands that build the server.
+`{python}` is the Python of the track's environment, `{work}` is its working folder, and `{root}` is this repository's folder. A `pinned` track names a `commit` and the `setup` commands that build the server.
 
 An entry for a repository that another account owns is refused unless it has `told`. The workflow, the assembler and the page builder all refuse it.
 
@@ -100,7 +100,7 @@ MISCLOSURE_SOURCE=/path/to/misclosure \
 uv run python -m misclosure_record build-page --records local/records --out site
 ```
 
-`MISCLOSURE_SOURCE` is where misclosure is cloned from; the commit is always the one in `record.yaml`. The kite-mcp entry needs R 4.6.2, Rust, and the R packages that kite-mcp's `scripts/install-r-deps.R` installs.
+`MISCLOSURE_SOURCE` is where misclosure is cloned from; the commit is always the one in `record.yaml`. The kite-mcp entry needs R 4.6.2 and Rust. `setup/kite-r.R` installs KITE at the commit kite-mcp pins, through git and CRAN.
 
 `tests/rule_removal.py` removes each rule of the record from a copy of the code, one at a time, and checks that a test fails.
 

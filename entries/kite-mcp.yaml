@@ -23,4 +23,5 @@ tracks:
       - [git, clone, --quiet, https://github.com/ldocallaghan/kite-mcp, "{work}/kite-mcp"]
       - [git, -C, "{work}/kite-mcp", checkout, --quiet, "{commit}"]
       - [cargo, build, --release, --quiet, --manifest-path, "{work}/kite-mcp/Cargo.toml"]
-      - [Rscript, "{work}/kite-mcp/scripts/install-r-deps.R"]
+      # KITE at the commit kite-mcp pins, through git and CRAN only
+      - [Rscript, "{root}/setup/kite-r.R", 5995dd1e67803d0a499b2badbd8c3d859e08fdc5]

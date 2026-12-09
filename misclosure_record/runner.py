@@ -23,7 +23,7 @@ from typing import Any
 import yaml
 
 from misclosure_record import SCHEMA_VERSION
-from misclosure_record.config import Entry, Settings, Track
+from misclosure_record.config import ROOT, Entry, Settings, Track
 from misclosure_record.schema import (
     NOT_EQUAL_KINDS,
     OTHER_KINDS,
@@ -280,7 +280,12 @@ def run_track(ctx: Context, out_dir: Path) -> dict[str, Any]:
             600,
         )
         python = env_dir / "bin" / "python"
-        values = {"python": str(python), "work": str(ctx.work), "commit": ctx.track.commit or ""}
+        values = {
+            "root": str(ROOT),
+            "python": str(python),
+            "work": str(ctx.work),
+            "commit": ctx.track.commit or "",
+        }
         env = dict(os.environ)
         env.update({k: fill(v, values) for k, v in ctx.entry.env.items()})
         env["PATH"] = f"{env_dir / 'bin'}{os.pathsep}{env.get('PATH', '')}"
