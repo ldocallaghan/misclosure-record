@@ -179,6 +179,10 @@ RECORD_FIELDS: dict[str, Check] = {
     "cases_expected": COUNT,
     "cases_run": COUNT,
     "values_compared": COUNT,
+    "table_cells": COUNT,
+    "scalars": COUNT,
+    "other_checks": COUNT,
+    "table_cells_by_call": mapping(string(100, NAME), integer(), 20, null=True),
     "values_equal": COUNT,
     "values_within_tolerance": COUNT,
     "values_not_equal": obj({k: integer() for k in NOT_EQUAL_KINDS}, null=True),
@@ -228,6 +232,9 @@ def _consistent(r: dict[str, Any]) -> None:
         "cases_expected",
         "cases_run",
         "values_compared",
+        "table_cells",
+        "scalars",
+        "other_checks",
         "values_equal",
         "values_within_tolerance",
         "calls_failed",
@@ -238,6 +245,12 @@ def _consistent(r: dict[str, Any]) -> None:
         for k in counts:
             if r[k] is None:
                 _fail(f"record.{k}", "a complete record needs this count")
+        if r["table_cells"] + r["scalars"] + r["other_checks"] != r["values_compared"]:
+            _fail("record", "table cells, scalars and other checks do not add up")
+        if r["table_cells_by_call"] is None or (
+            sum(r["table_cells_by_call"].values()) != r["table_cells"]
+        ):
+            _fail("record", "table cells by call do not add up")
         if r["values_not_equal"] is None or r["other_failures"] is None:
             _fail("record", "a complete record needs the failures by kind")
         if r["cases_run"] != r["cases_expected"]:

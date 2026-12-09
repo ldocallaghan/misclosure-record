@@ -26,6 +26,7 @@ LABELS = {
     "incomplete": "run not complete",
     "invalid": "run invalid: the canary did not hold",
     "gap": "no record",
+    "before": "before the first record",
 }
 
 
@@ -122,9 +123,14 @@ def since(records: list[dict[str, Any]]) -> str | None:
 def counts_html(r: dict[str, Any]) -> str:
     ne = r["values_not_equal"]
     of = r["other_failures"]
+    by_call = ", ".join(f"{k} {v}" for k, v in sorted(r["table_cells_by_call"].items())) or "none"
     rows = [
         ("Cases run", f"{r['cases_run']} of {r['cases_expected']}"),
-        ("Values compared", r["values_compared"]),
+        ("Values compared, all kinds", r["values_compared"]),
+        ("Table cells", r["table_cells"]),
+        ("Table cells by tool", by_call),
+        ("Scalars", r["scalars"]),
+        ("Other checks: equality, presence, keys", r["other_checks"]),
         ("Values equal bit for bit", r["values_equal"]),
         ("Values within a declared tolerance", r["values_within_tolerance"]),
     ]

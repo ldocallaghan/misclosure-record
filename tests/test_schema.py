@@ -96,3 +96,17 @@ def test_an_inventory_line_with_markup_is_refused():
 def test_dump_round_trips():
     r = artefact()
     assert check_record(json.loads(json.dumps(r))) == r
+
+
+def test_table_cells_scalars_and_other_checks_add_up_to_values_compared():
+    r = artefact()
+    r["scalars"] += 1
+    with pytest.raises(SchemaError, match="table cells, scalars and other checks"):
+        check_record(r)
+
+
+def test_table_cells_by_call_add_up_to_table_cells():
+    r = artefact()
+    r["table_cells_by_call"] = {"x": r["table_cells"] + 1}
+    with pytest.raises(SchemaError, match="by call"):
+        check_record(r)
