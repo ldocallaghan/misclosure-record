@@ -100,6 +100,27 @@ REMOVALS = [
         "    if (!rec) {",
     ),
     (
+        R2,
+        "a later scheduled slot skips a day whose newest record is not complete",
+        "misclosure_record/guard.py",
+        '        if r is None or not (r["complete"] and r["valid"]):',
+        "        if r is None:",
+    ),
+    (
+        R2,
+        "a later scheduled slot runs even when the day already has its records",
+        "misclosure_record/guard.py",
+        "    if missing:",
+        "    if True:",
+    ),
+    (
+        R2,
+        "a run by hand is skipped like a scheduled one",
+        "misclosure_record/guard.py",
+        '    if event != "schedule":',
+        "    if False:",
+    ),
+    (
         R4,
         "table cells, scalars and other checks need not add up",
         "misclosure_record/schema.py",

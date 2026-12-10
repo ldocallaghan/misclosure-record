@@ -1,6 +1,7 @@
 """Command line.
 
     python -m misclosure_record plan
+    python -m misclosure_record guard --event NAME --records DIR
     python -m misclosure_record canary --run-id ID --work DIR --out DIR
     python -m misclosure_record run-track --entry ID --track NAME --run-id ID --work DIR --out DIR
     python -m misclosure_record assemble --artifacts DIR --records DIR --run-id ID
@@ -22,8 +23,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from misclosure_record import assemble, canary, page, runner
-from misclosure_record.config import ROOT, load_entries, load_settings
+from misclosure_record import assemble, canary, guard, page, runner
+from misclosure_record.config import ROOT, expected_tracks, load_entries, load_settings
 
 
 def record_commit() -> str | None:
@@ -54,6 +55,21 @@ def cmd_plan(_: argparse.Namespace) -> int:
         for t in e.tracks
     ]
     print("matrix=" + json.dumps({"include": include}, separators=(",", ":")))
+    return 0
+
+
+def cmd_guard(a: argparse.Namespace) -> int:
+    """Prints one line, and in a workflow sets the output `run` and adds the
+    line to the job summary."""
+    today = datetime.now(UTC).date()
+    go, line = guard.decide(a.event, expected_tracks(load_entries()), Path(a.records), today)
+    print(line)
+    if out := os.environ.get("GITHUB_OUTPUT"):
+        with open(out, "a") as f:
+            f.write(f"run={'true' if go else 'false'}\n")
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a") as f:
+            f.write(line + "\n")
     return 0
 
 
@@ -140,6 +156,10 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="misclosure_record")
     sub = p.add_subparsers(required=True)
     sub.add_parser("plan").set_defaults(func=cmd_plan)
+    g = sub.add_parser("guard")
+    for x in ("--event", "--records"):
+        g.add_argument(x, required=True)
+    g.set_defaults(func=cmd_guard)
     c = sub.add_parser("canary")
     for x in ("--run-id", "--work", "--out"):
         c.add_argument(x, required=True)

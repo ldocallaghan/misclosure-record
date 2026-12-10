@@ -50,6 +50,17 @@ def test_every_action_is_pinned_to_a_commit():
                 assert re.search(r"@[0-9a-f]{40}$", m.group(1)), (path.name, line)
 
 
-def test_the_schedule_runs_daily_and_by_hand():
+def test_the_schedule_has_three_daily_slots_and_runs_by_hand():
     on = load("record.yml")[True]  # YAML reads the key `on` as true
-    assert len(on["schedule"]) == 1 and "workflow_dispatch" in on
+    assert [s["cron"] for s in on["schedule"]] == ["17 5 * * *", "17 11 * * *", "17 17 * * *"]
+    assert "workflow_dispatch" in on
+
+
+def test_every_job_after_the_plan_waits_for_the_guard():
+    jobs = load("record.yml")["jobs"]
+    guard = [s for s in jobs["plan"]["steps"] if s.get("id") == "guard"]
+    assert guard and "misclosure_record guard" in guard[0]["run"]
+    assert jobs["plan"]["outputs"]["run"] == "${{ steps.guard.outputs.run }}"
+    for name in ("canary", "track", "commit"):
+        assert "needs.plan.outputs.run == 'true'" in jobs[name]["if"], name
+    assert jobs["pages"]["needs"] == "commit"

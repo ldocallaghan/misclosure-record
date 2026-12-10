@@ -23,7 +23,7 @@ Every count comes from misclosure's `conformance.json`. Values compared is miscl
 
 ## How a run works
 
-The workflow `.github/workflows/record.yml` runs at 05:17 UTC each day, and by hand from the Actions tab.
+The workflow `.github/workflows/record.yml` runs on a schedule at 05:17, 11:17 and 17:17 UTC each day, and by hand from the Actions tab. GitHub may drop a scheduled start, so a scheduled run ends after `plan` when every track already has a complete and valid record dated that day; a run by hand always runs in full.
 
 1. `plan` reads `entries/` and lists the tracks. It stops if an entry is refused.
 2. `canary` runs misclosure's own test server (see below).

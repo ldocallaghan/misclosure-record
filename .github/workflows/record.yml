@@ -2,8 +2,12 @@ name: Record
 
 on:
   schedule:
-    # 05:17 UTC. GitHub names the start of every hour as a time of high load.
+    # 05:17, 11:17 and 17:17 UTC. GitHub names the start of every hour as a
+    # time of high load. GitHub may drop a scheduled start, so the later slots
+    # run only when the day has no complete and valid record of every track.
     - cron: "17 5 * * *"
+    - cron: "17 11 * * *"
+    - cron: "17 17 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -14,6 +18,8 @@ concurrency:
 
 jobs:
   # The list of tracks, from entries/. Refuses an entry without `told`.
+  # A scheduled run ends here when today already has a complete and valid
+  # record of every track.
   plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -22,6 +28,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       run_id: ${{ steps.plan.outputs.run_id }}
+      run: ${{ steps.guard.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,10 +40,15 @@ jobs:
         run: |
           uv run --locked python -m misclosure_record plan >> "$GITHUB_OUTPUT"
           echo "run_id=gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - id: guard
+        env:
+          EVENT: ${{ github.event_name }}
+        run: uv run --locked python -m misclosure_record guard --event "$EVENT" --records records
 
   # misclosure's own test server with its two tools that have known faults.
   canary:
     needs: plan
+    if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -67,6 +79,7 @@ jobs:
   # Each hands its record to the commit job as an artefact.
   track:
     needs: plan
+    if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ matrix.timeout }}
     permissions:
@@ -111,7 +124,7 @@ jobs:
   # canary's result on every record and commits them.
   commit:
     needs: [plan, canary, track]
-    if: always() && needs.plan.result == 'success'
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.run == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
