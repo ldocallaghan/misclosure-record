@@ -1,0 +1,64 @@
+{
+ "calls_failed": 0,
+ "canary": {
+  "reason": null,
+  "run_id": "gh-48745911641-1",
+  "valid": true
+ },
+ "cases_expected": 12,
+ "cases_run": 12,
+ "complete": true,
+ "duration_seconds": 80,
+ "entry": "kite-mcp",
+ "first_failed_call": null,
+ "inventory_sha256": "de0ab8cc5e605cbfa0d13a786342f7c8ff1bab238146fb6d3996107f32ecb541",
+ "misclosure": {
+  "commit": "036479f3df40444fef993b4e660fb1eadabb844b",
+  "version": "0.1.1"
+ },
+ "other_checks": 360,
+ "other_failures": {
+  "client": 0,
+  "duplicate": 0,
+  "extra": 0,
+  "missing": 0
+ },
+ "packages": {
+  "mcp": "2.3.0",
+  "misclosure": "git+https://github.com/ldocallaghan/misclosure@036479f3df40444fef993b4e660fb1eadabb844b"
+ },
+ "python": "3.14.10",
+ "record_commit": "2a670a323b832ada55f642e45efc0e3e6b8f2300",
+ "run_id": "gh-48745911641-1",
+ "scalars": 110,
+ "schema": 1,
+ "server": {
+  "commit": "49a3f006d4a8939825cbc8eb671131dc252adc9d",
+  "package": null,
+  "source": "pinned",
+  "version": null
+ },
+ "stage": null,
+ "stage_error": null,
+ "table_cells": 17466,
+ "table_cells_by_call": {
+  "get_table": 17394,
+  "run_scenario": 72
+ },
+ "time_utc": "2026-12-11T08:36:05Z",
+ "tools": {
+  "KITE": "26.10 5995dd1e67803d0a499b2badbd8c3d859e08fdc5",
+  "R": "R version 4.6.2 (2026-10-29)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+ },
+ "track": "pinned",
+ "valid": true,
+ "values_compared": 17936,
+ "values_equal": 17936,
+ "values_not_equal": {
+  "json_precision": 0,
+  "type": 0,
+  "value": 0
+ },
+ "values_within_tolerance": 0
+}
