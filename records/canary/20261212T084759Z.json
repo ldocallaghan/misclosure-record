@@ -1,0 +1,23 @@
+{
+ "control": {
+  "passed": true,
+  "values_compared": 86
+ },
+ "duration_seconds": 6,
+ "faults": {
+  "failures_expected": 31,
+  "failures_seen": 31,
+  "not_seen": [],
+  "unexpected": []
+ },
+ "misclosure": {
+  "commit": "036479f3df40444fef993b4e660fb1eadabb844b",
+  "version": "0.1.1"
+ },
+ "run_id": "gh-48954146134-1",
+ "schema": 1,
+ "stage": null,
+ "stage_error": null,
+ "time_utc": "2026-12-12T08:47:59Z",
+ "valid": true
+}
