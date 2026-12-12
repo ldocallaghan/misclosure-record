@@ -1,0 +1,45 @@
+{
+ "calls_failed": null,
+ "canary": {
+  "reason": null,
+  "run_id": "gh-48929629202-1",
+  "valid": true
+ },
+ "cases_expected": null,
+ "cases_run": null,
+ "complete": false,
+ "duration_seconds": 0,
+ "entry": "kite-mcp",
+ "first_failed_call": null,
+ "inventory_sha256": null,
+ "misclosure": {
+  "commit": "036479f3df40444fef993b4e660fb1eadabb844b",
+  "version": "unknown"
+ },
+ "other_checks": null,
+ "other_failures": null,
+ "packages": {},
+ "python": null,
+ "record_commit": null,
+ "run_id": "gh-48929629202-1",
+ "scalars": null,
+ "schema": 1,
+ "server": {
+  "commit": null,
+  "package": null,
+  "source": "pinned",
+  "version": null
+ },
+ "stage": "collect",
+ "stage_error": "no record from the run job",
+ "table_cells": null,
+ "table_cells_by_call": null,
+ "time_utc": "2026-12-12T04:15:55Z",
+ "tools": {},
+ "track": "pinned",
+ "valid": true,
+ "values_compared": null,
+ "values_equal": null,
+ "values_not_equal": null,
+ "values_within_tolerance": null
+}
