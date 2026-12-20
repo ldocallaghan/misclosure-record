@@ -1,0 +1,63 @@
+{
+ "calls_failed": 0,
+ "canary": {
+  "reason": null,
+  "run_id": "gh-50676653782-1",
+  "valid": true
+ },
+ "cases_expected": 3,
+ "cases_run": 0,
+ "complete": false,
+ "duration_seconds": 17,
+ "entry": "powermcp-pypsa",
+ "first_failed_call": null,
+ "inventory_sha256": "e65e00828c19e9178b9830a35d059cb221f57aa5da48e4118374a7ece0099626",
+ "misclosure": {
+  "commit": "036479f3df40444fef993b4e660fb1eadabb844b",
+  "version": "0.1.1"
+ },
+ "other_checks": 0,
+ "other_failures": {
+  "client": 0,
+  "duplicate": 0,
+  "extra": 0,
+  "missing": 0
+ },
+ "packages": {
+  "highspy": "1.16.1",
+  "linopy": "0.10.1",
+  "mcp": "2.4.0",
+  "misclosure": "git+https://github.com/ldocallaghan/misclosure@036479f3df40444fef993b4e660fb1eadabb844b",
+  "numpy": "2.4.6",
+  "pandas": "2.3.3",
+  "powermcp": "0.5.1",
+  "pypsa": "1.2.4"
+ },
+ "python": "3.14.11",
+ "record_commit": "c1308b04e1127c59dd80e6a2de57959eeba83b77",
+ "run_id": "gh-50676653782-1",
+ "scalars": 0,
+ "schema": 1,
+ "server": {
+  "commit": null,
+  "package": "powermcp",
+  "source": "pypi",
+  "version": "0.5.1"
+ },
+ "stage": "conform",
+ "stage_error": "a case stopped before its end: setup: result does not exist; network_info: result does not exist; power_flow: result does not exist; optimisation: result does not exist",
+ "table_cells": 0,
+ "table_cells_by_call": {},
+ "time_utc": "2026-12-20T20:35:35Z",
+ "tools": {},
+ "track": "release",
+ "valid": true,
+ "values_compared": 0,
+ "values_equal": 0,
+ "values_not_equal": {
+  "json_precision": 0,
+  "type": 0,
+  "value": 0
+ },
+ "values_within_tolerance": 0
+}
