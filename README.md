@@ -1,120 +1,85 @@
 # misclosure record
 
-A daily record of [misclosure](https://github.com/ldocallaghan/misclosure) runs against MCP servers of scientific models.
+Does a scientific model server return the same values as a direct calculation with the model? This repository records the answer for specified cases, software versions and execution environments.
 
-Each day, each server is installed in a fresh environment, as a user would install it that day. misclosure then compares every number the server returns with a direct run of the model behind it, bit for bit. Each run adds one record file per track to `records/`, and the page is built from those files alone.
+[misclosure](https://github.com/ldocallaghan/misclosure) calls each server through the Model Context Protocol (MCP) and compares selected outputs with a reference calculated in the same environment. The record preserves the results of repeated runs, including discrepancies and interruptions.
 
-## What it checks
+[View the results](https://ldocallaghan.github.io/misclosure-record/) · [Browse the records](records/) · [Read the methods](DESIGN.md) · [Inspect scheduled runs](https://github.com/ldocallaghan/misclosure-record/actions/workflows/record.yml)
 
-For each entry, misclosure's cases for that server run against the reference the same cases make from the model, in the same environment. A record holds:
+## What is tested
 
-- the date and time in UTC, the entry and the track;
-- the server's version or commit, the Python version, the versions of the packages named in the entry, and the SHA-256 of the full package list, which is stored in `records/inventory/`;
-- the cases run, of the cases expected;
-- the values compared, and what they are: table cells, with the number from each tool, scalars, and other checks (equality, presence, and the keys of a table or object);
-- the values equal bit for bit, the values within a declared tolerance, and the values not equal by kind (`value`, `type`, `json_precision`);
-- other failures by kind (`missing`, `extra`, `duplicate`, `client`);
-- the tool calls that failed, with the first one's error text;
-- whether the run is complete, and if it is not, the stage that failed;
-- the misclosure version and commit, and the commit of this repository;
-- whether the run's canary held.
+An **entry** specifies a server and a set of cases. A **track** specifies how to select the server revision for each run. Each track gets a fresh Python environment.
 
-Every count comes from misclosure's `conformance.json`. Values compared is misclosure's total of all three kinds, so it is larger than a count of table cells alone. Values equal is values compared, less values within a tolerance, less failures of kind `value`, `type` and `json_precision`. Each failure of those kinds is one compared value.
+| Entry | Cases and quantities checked | Tracks |
+| --- | --- | --- |
+| [kite-mcp](entries/kite-mcp.yaml) | Twelve KITE cases covering trade scenarios, solver outcomes, warnings, table names and numerical results | `pinned` |
+| [PowerMCP with pandapower](entries/powermcp-pandapower.yaml) | AC power flow on the 9- and 14-bus networks. Checks include convergence, bus voltages, branch flows and transformer loading. | `release`, `main` |
+| [PowerMCP with PyPSA](entries/powermcp-pypsa.yaml) | A three-bus network. Checks cover network properties, power flow and three-snapshot optimisation with HiGHS. | `release`, `main` |
 
-## How a run works
+The `release` track selects the version reported by PyPI. The `main` track follows the repository's default branch. The `pinned` track uses fixed source revisions. Dependencies can change between runs on all three tracks. The separate [pypsa-mcp entry](entries/pypsamcp.yaml) is on hold.
 
-The workflow `.github/workflows/record.yml` runs on a schedule at 05:17, 11:17 and 17:17 UTC each day, and by hand from the Actions tab. GitHub may drop a scheduled start, so a scheduled run ends after `plan` when every track already has a complete and valid record dated that day; a run by hand always runs in full.
+## Reading a record
 
-1. `plan` reads `entries/` and lists the tracks. It stops if an entry is refused.
-2. `canary` runs misclosure's own test server (see below).
-3. `track` runs once per track, each in its own job:
-   - clones misclosure at the commit in `record.yaml`;
-   - finds the server's version: the newest release on PyPI for `release`, the head of the default branch for `main`, the commit in the entry for `pinned`;
-   - makes a fresh environment with `uv venv` and installs the server, the packages the entry adds, and misclosure;
-   - records the full package list;
-   - runs `misclosure conform` on the entry's case file;
-   - writes `record.json` and `inventory.txt` and uploads them as an artefact.
-4. `commit` downloads the artefacts, checks each against the schema in `misclosure_record/schema.py`, marks every record with the canary's result, and commits them.
-5. `pages` builds the page from `records/` and publishes it with GitHub Pages.
+Start with `valid` and `complete`. Then inspect the counts and the software versions. A successful GitHub Actions run can publish a record in any of the following states.
 
-The `canary` and `track` jobs can read the repository and nothing else. They hold no secrets. Only `commit` can write, and it runs no server code.
+| Status | Interpretation |
+| --- | --- |
+| Invalid | The run lacked a passing control check (the canary). The page suppresses comparison counts for the run. |
+| Incomplete | The canary passed, but the track failed to finish every expected case or supply an acceptable record. Read `stage` and `stage_error`. |
+| Exact agreement | Every case finished, every comparison matched exactly and there were no other failures or failed calls. |
+| Non-exact comparisons or failures | Every case finished. At least one value matched only within tolerance or differed, or the report recorded a structural, client or tool-call failure. |
 
-A run is complete only when every case in the case file ran to its end. A track whose job failed, timed out or uploaded a file that fails the schema gets a record that is not complete, with the stage that failed.
+The page shows the latest record for each track and the last 60 UTC days. Select a dated cell to open its JSON file. The cell describes the last run that day. A mark above the cell indicates more than one status that day. A mark below it indicates a change in the server or selected package versions between consecutive complete records. An empty outline indicates a gap after the first observation.
 
-### The canary
+### Examples from the archive
 
-Each run also runs `tests/fixtures/faults.yaml` from misclosure's repository. Its server has two tools with known faults: `grow_faulty` returns one value 1 ulp away from the reference, and `grow_short_json` writes doubles with 15 significant digits. misclosure must report exactly the failures listed in `canary/expected.yaml`, and no others, and the same server's tool `grow` must pass `examples/testserver/cases.yaml`. If either does not hold, or the canary did not run, every record of that run is marked invalid.
+| Record | Result | Interpretation |
+| --- | --- | --- |
+| [KITE, 27 December 2026](records/kite-mcp/pinned/20261227T212936Z.json) | 17,936 of 17,936 comparisons matched exactly | The total includes 17,466 table cells, 110 scalars and 360 other checks. The `get_table` tool accounts for 17,394 of the cells. |
+| [PyPSA release, 18 December 2026](records/powermcp-pypsa/release/20261218T111547Z.json) | 51 of 55 matched exactly | All three cases finished. The [case report](https://github.com/ldocallaghan/misclosure/blob/036479f3df40444fef993b4e660fb1eadabb844b/examples/powermcp-pypsa/README.md) describes the four type differences for the same release. The structured response carried `null` for both generators' infinite `p_nom_max` and NaN `p_set` values. |
+| [PyPSA main, 18 December 2026](records/powermcp-pypsa/main/20261218T111543Z.json) | 55 of 55 matched exactly | The development revision matched the reference on all three cases, including the four non-finite values. |
+| [PyPSA release, 19 December 2026](records/powermcp-pypsa/release/20261219T104410Z.json) | Zero of three cases completed | The setup step could not locate the network path in the response. The run yielded no numerical comparison. |
+| [pandapower release, 27 December 2026](records/powermcp-pandapower/release/20261227T212802Z.json) | Two of two comparisons matched, with 463 missing fields | The two successful checks covered expected absences. The missing fields prevented the numerical comparisons. |
 
-## How to read the page
+The change in response structure on 19 December affected both PowerMCP servers. The [methods](DESIGN.md#powermcp-response-structure) describe the diagnosis and the selector changes. The archive retains the original observations.
 
-Each entry has one section per track. Each track has:
+## Scope and limitations
 
-- a strip of the last 60 days, one cell per day, newest on the right. A cell shows the newest record of that day: every value equal and no call failed; values not equal or calls failed; run not complete; run invalid. A cell with an outline and no fill is a day with no record, after the track's first record. A cell with only a dotted line under it is a day before the track's first record. A bar along the bottom of a cell marks a day whose server or package versions differ from the record before. A bar along the top marks a day that also holds a record in another state, such as a run that was not complete followed by a complete one: the cell shows the newest, and its title lists every record of that day, oldest first, with its time and state. Each cell links to the file of the day's newest record.
-- the newest record: its counts, the time since which every record has had the same result, and the versions installed.
+The reference uses the same model implementation as the server. Agreement tests the path from the case inputs through the server to the returned values. A shared error in the model or the inputs can survive every comparison.
 
-Your browser works out the gaps from today's date and the list of records. A day shows as a gap even when no run has happened since, and the page states the time of the newest record and how many days ago that was.
+The cases cover specific tools, quantities and inputs. A discrepancy can arise in the model setup, persistence, serialisation, client or comparison procedure. Establishing its cause requires the underlying case and software versions. These runs provide no independent validation of physical predictions, language-model answers or server security.
 
-The page shows no counts for a run that is not complete or is invalid.
+## Reproducing a result
 
-## How to add an entry
+For a citation, give the record path, UTC timestamp and repository revision containing the file. The `run_id` identifies the Actions run and attempt. The `record_commit` identifies the code used to collect the result. It usually precedes the commit that added the JSON file.
 
-1. Add the cases to misclosure, under `examples/`, and move `record.yaml` to a misclosure commit that has them.
-2. Add `entries/<id>.yaml`:
-
-```yaml
-id: example-server
-name: Example server
-repository: https://github.com/OWNER/NAME
-# needed when OWNER is not the owner in record.yaml
-told: https://github.com/OWNER/NAME/issues/1
-python: "3.14"
-cases: examples/example-server/cases.yaml
-env:
-  AUDIT_PYTHON: "{python}"
-versions: [example-server, mcp, numpy]
-tracks:
-  release:
-    package: example-server
-  main:
-    package: example-server
-```
-
-`{python}` is the Python of the track's environment, `{work}` is its working folder, and `{root}` is this repository's folder. A `pinned` track names a `commit` and the `setup` commands that build the server.
-
-An entry for a repository that another account owns is refused unless it has `told`. The workflow, the assembler and the page builder all refuse it.
-
-`told` names the issue or pull request in that repository where its maintainers were first told about the cases and what they found. After that, the record publishes each day's result for the entry with no further notice to anyone.
-
-To hold an entry, add the line `held: true` to its file. A held entry is still checked, and gets no track in the plan, no job, no record and no section on the page. To release it, delete that line.
-
-3. Run `uv run pytest`, then a local run (below).
-
-## Running it locally
+To inspect the archive locally, use Git, [uv](https://docs.astral.sh/uv/) and Python 3.12 or later. These commands build the page from the stored observations without starting a server.
 
 ```bash
-uv sync
-uv run pytest                      # NODE=/path/to/node for the page script tests
-uv run python tests/rule_removal.py
-MISCLOSURE_SOURCE=/path/to/misclosure \
-  uv run python -m misclosure_record local --records local/records --work local/work
-uv run python -m misclosure_record build-page --records local/records --out site
+uv sync --locked
+uv run --locked python -m misclosure_record plan
+uv run --locked python -m misclosure_record build-page --records records --out site
 ```
 
-`MISCLOSURE_SOURCE` is where misclosure is cloned from; the commit is always the one in `record.yaml`. The kite-mcp entry needs R 4.6.2 and Rust. `setup/kite-r.R` installs KITE at the commit kite-mcp pins, through git and CRAN.
+Open `site/index.html`. To repeat an experiment, use the [local run instructions](DESIGN.md#running-the-experiments) and compare the resulting inventory with the original. A fresh installation can resolve different dependencies.
 
-`tests/rule_removal.py` removes each rule of the record from a copy of the code, one at a time, and checks that a test fails.
+## Tests and maintenance
 
-## If the schedule stops
-
-GitHub turns off scheduled workflows in a public repository after 60 days with no repository activity. The page then shows gaps up to the reader's date. To turn the schedule on again:
+The test suite requires Node.js for the browser logic. Set `NODE` to the executable path if it is outside `PATH`.
 
 ```bash
-gh workflow enable record.yml
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest
+uv run --locked python tests/rule_removal.py
 ```
 
-## What it does not check
+The last command removes individual safeguards in a temporary copy and checks that the tests detect each removal. [Tests](.github/workflows/tests.yml) also checks the workflows and scans Git history.
 
-- Whether the model is right. The reference is a direct run of the same model with the same inputs; misclosure checks that the server returns what the model computed.
-- What a language model says about the numbers. misclosure has a separate scorer for that, which this record does not run.
-- Security. A server is installed and run as published. The record says nothing about what else it does.
-- Inputs outside the case files.
+The [Record workflow](.github/workflows/record.yml) has three daily opportunities to collect a complete set. See [schedule and recovery](DESIGN.md#schedule-and-recovery) for troubleshooting and [adding an entry](DESIGN.md#adding-an-entry) for the configuration rules.
+
+For a problem report, include the record URL, run ID and affected case or stage. [Open an issue](https://github.com/ldocallaghan/misclosure-record/issues).
+
+## Licence
+
+[Apache License 2.0](LICENSE)

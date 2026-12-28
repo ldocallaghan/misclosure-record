@@ -41,7 +41,7 @@ def write_new(path: Path, text: str) -> None:
     if path.exists():
         raise AppendOnlyError(f"{path} exists; records are only added")
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("x", encoding="utf-8") as fh:
+    with path.open("x", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
 
 

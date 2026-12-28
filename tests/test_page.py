@@ -46,7 +46,7 @@ def test_an_invalid_record_shows_no_counts_and_the_page_says_why(tmp_path):
     html, data = build(tmp_path, [stored(valid=False)])
     assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["state"] == "invalid"
     assert "Values compared, all kinds" not in html
-    assert "The newest run is invalid" in html
+    assert "At least one track has an invalid latest record" in html
 
 
 def test_a_change_of_version_marks_the_day(tmp_path):
@@ -113,7 +113,7 @@ def test_since_counts_back_through_records_of_the_same_state(tmp_path):
     b = stored(time_utc="2026-12-08T05:17:00Z")
     c = stored(time_utc="2026-12-09T05:17:00Z")
     html, _ = build(tmp_path, [a, b, c])
-    assert "The same in every record since 2026-12-08T05:17:00Z" in html
+    assert "Same status since 2026-12-08T05:17:00Z" in html
 
 
 def test_the_builder_refuses_an_entry_without_told(tmp_path, tree):
@@ -171,4 +171,4 @@ def test_a_day_with_one_record_is_not_marked(tmp_path):
 
 def test_the_legend_explains_the_mark(tmp_path):
     html, _ = build(tmp_path, [stored()])
-    assert "<span class='swatch mixed'></span> the day also holds a record" in html
+    assert "<span class='swatch mixed'></span> multiple statuses on the same day" in html

@@ -3,10 +3,10 @@
 "use strict";
 
 const LABELS = {
-  equal: "every value equal, no call failed",
-  differs: "values not equal or calls failed",
-  incomplete: "run not complete",
-  invalid: "run invalid: the canary did not hold",
+  equal: "exact agreement, no failures",
+  differs: "non-exact comparisons or failures",
+  incomplete: "incomplete record",
+  invalid: "invalid record (canary)",
   gap: "no record",
   before: "before the first record",
 };

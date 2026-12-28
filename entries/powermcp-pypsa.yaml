@@ -11,7 +11,10 @@ versions: [powermcp, mcp, pypsa, linopy, highspy, pandas, numpy]
 tracks:
   release:
     package: powermcp
-    install: [highspy]
+    install: [highspy, "mcp>=2.4,<3"]
+    setup: &selectors
+      - ["{python}", "{root}/setup/powermcp.py", "{work}/misclosure/examples/powermcp-pypsa/cases.yaml"]
   main:
     package: powermcp
-    install: [highspy]
+    install: [highspy, "mcp>=2.4,<3"]
+    setup: *selectors

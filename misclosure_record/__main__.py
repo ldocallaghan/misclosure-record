@@ -113,8 +113,26 @@ def cmd_assemble(a: argparse.Namespace) -> int:
     written = assemble.assemble(
         Path(a.artifacts), Path(a.records), a.run_id, load_entries(settings=s), s
     )
+    rows = [
+        "| Track | Record | Cases completed | Compared | Equal | Other failures | Failed calls |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
     for r in written:
         print(f"{r['entry']}/{r['track']}: complete={r['complete']} valid={r['valid']}")
+        track = f"{r['entry']}/{r['track']}"
+        if not r["valid"] or not r["complete"]:
+            status = "Invalid canary" if not r["valid"] else f"Incomplete at {r['stage']}"
+            print(f"::warning::{track} - {status}")
+            rows.append(f"| {track} | {status} | - | - | - | - | - |")
+            continue
+        rows.append(
+            f"| {track} | Complete | {r['cases_run']}/{r['cases_expected']} | "
+            f"{r['values_compared']} | {r['values_equal']} | "
+            f"{sum(r['other_failures'].values())} | {r['calls_failed']} |"
+        )
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("## Conformance records\n\n" + "\n".join(rows) + "\n")
     return 0
 
 

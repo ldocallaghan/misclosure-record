@@ -311,8 +311,9 @@ def run_track(ctx: Context, out_dir: Path) -> dict[str, Any]:
         )
 
         text, installed = inventory(ctx, python)
-        (out_dir / "inventory.txt").write_text(text)
-        rec["inventory_sha256"] = hashlib.sha256(text.encode()).hexdigest()
+        inventory_bytes = text.encode("utf-8")
+        (out_dir / "inventory.txt").write_bytes(inventory_bytes)
+        rec["inventory_sha256"] = hashlib.sha256(inventory_bytes).hexdigest()
         rec["python"] = run(
             [str(python), "-c", "import platform; print(platform.python_version())"],
             "inventory",

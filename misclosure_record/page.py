@@ -21,10 +21,10 @@ from misclosure_record.schema import check_canary, check_stored, parse_text
 STATIC = ROOT / "page"
 
 LABELS = {
-    "equal": "every value equal, no call failed",
-    "differs": "values not equal or calls failed",
-    "incomplete": "run not complete",
-    "invalid": "run invalid: the canary did not hold",
+    "equal": "exact agreement, no failures",
+    "differs": "non-exact comparisons or failures",
+    "incomplete": "incomplete record",
+    "invalid": "invalid record (canary)",
     "gap": "no record",
     "before": "before the first record",
 }
@@ -170,7 +170,7 @@ def latest_html(td: TrackData) -> str:
         body = f"<p>Stage <code>{esc(r['stage'])}</code>: {esc(r['stage_error'])}</p>"
     else:
         start = since([x for _, x in td.records])
-        body = f"<p>The same in every record since {esc(start)}.</p>" + counts_html(r)
+        body = f"<p>Same status since {esc(start)}.</p>" + counts_html(r)
     server = r["server"]
     what = server["version"] or (server["commit"] or "")[:12] or "unknown"
     pkgs = ", ".join(f"{k} {v}" for k, v in r["packages"].items())
@@ -230,8 +230,8 @@ def build(
                 f"{latest_html(td)}</section>"
             )
         told = (
-            f" Maintainers told in <a href='{esc(e.told)}'>{esc(e.told.split('github.com/')[1])}"
-            "</a>."
+            f" Maintainer notification in <a href='{esc(e.told)}'>"
+            f"{esc(e.told.split('github.com/')[1])}</a>."
             if e.told
             else ""
         )
@@ -247,28 +247,27 @@ def build(
         if c["valid"]:
             seen = c["faults"]["failures_seen"]
             canary_text = (
-                f"Canary of the newest run ({esc(c['time_utc'])}): the {seen} known failures,"
-                " and no others; the control cases passed."
+                f"Latest canary ({esc(c['time_utc'])}) detected exactly the {seen} expected "
+                "failures and passed the control cases."
             )
         else:
             canary_text = (
-                f"Canary of the newest run ({esc(c['time_utc'])}) did not hold. "
+                f"Latest canary ({esc(c['time_utc'])}) failed. "
                 "Every record of that run is marked invalid."
             )
     else:
         canary_text = "No canary record."
     invalid_newest = [td for td in tracks if td.records and not td.records[-1][1]["valid"]]
     banner = (
-        "<p class=banner>The newest run is invalid: its canary did not report exactly the "
-        "known failures. Its records are shown as invalid.</p>"
+        "<p class=banner>At least one track has an invalid latest record. "
+        "Check the canary result for that run.</p>"
         if invalid_newest
         else ""
     )
     legend = (
         "".join(f"<li><span class='swatch {k}'></span> {esc(v)}</li>" for k, v in LABELS.items())
         + "<li><span class='swatch changed'></span> a server or package version changed</li>"
-        + "<li><span class='swatch mixed'></span> the day also holds a record in another state;"
-        " the cell shows the newest, and its title lists every record of the day</li>"
+        + "<li><span class='swatch mixed'></span> multiple statuses on the same day</li>"
     )
 
     values = {

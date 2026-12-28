@@ -81,8 +81,8 @@ def test_a_mixed_day_is_marked_and_its_title_lists_every_record():
     cells = js(day_cells(data, 1))
     assert cells[0]["mixed"] is True and cells[0]["file"] == "b.json"
     assert js(f"app.title({day_cells(data, 1)}[0])") == (
-        "2026-12-09: every value equal, no call failed. 2 records this day, oldest first: "
-        "22:06:16 UTC, run not complete; 22:16:04 UTC, every value equal, no call failed"
+        "2026-12-09: exact agreement, no failures. 2 records this day, oldest first: "
+        "22:06:16 UTC, incomplete record; 22:16:04 UTC, exact agreement, no failures"
     )
 
 
@@ -98,6 +98,4 @@ def test_a_day_that_is_not_mixed_is_not_marked():
         }
     }
     assert [c["mixed"] for c in js(day_cells(data, 2))] == [False, False]
-    assert js(f"app.title({day_cells(data, 1)}[0])") == (
-        "2026-12-09: every value equal, no call failed"
-    )
+    assert js(f"app.title({day_cells(data, 1)}[0])") == ("2026-12-09: exact agreement, no failures")
