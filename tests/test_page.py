@@ -30,8 +30,13 @@ def build(tmp_path: Path, recs: list[dict]) -> tuple[str, dict]:
 
 
 def test_a_complete_record_shows_its_counts(tmp_path):
-    html, data = build(tmp_path, [stored()])
+    r = stored()
+    html, data = build(tmp_path, [r])
     assert "Values compared, all kinds</th><td>403" in html
+    failures = sum(r["values_not_equal"].values()) + sum(r["other_failures"].values())
+    assert f"<span class=failures>{failures + r['calls_failed']}</span>" in html
+    assert html.count("<details class=track>") == 1
+    assert "data-track='powermcp-pypsa/release'" in html
     assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["state"] == "differs"
 
 
@@ -46,6 +51,8 @@ def test_an_invalid_record_shows_no_counts_and_the_page_says_why(tmp_path):
     html, data = build(tmp_path, [stored(valid=False)])
     assert data["tracks"]["powermcp-pypsa/release"]["2026-12-09"]["state"] == "invalid"
     assert "Values compared, all kinds" not in html
+    assert "<span class=exact>&ndash;</span>" in html
+    assert "<span class=failures>&ndash;</span>" in html
     assert "At least one track has an invalid latest record" in html
 
 
@@ -94,7 +101,7 @@ def test_the_page_states_the_time_of_the_newest_record(tmp_path):
     b = stored(time_utc="2026-12-09T05:17:00Z")
     html, data = build(tmp_path, [a, b])
     assert data["newest"] == "2026-12-09T05:17:00Z"
-    assert "Newest record: <strong>2026-12-09T05:17:00Z</strong>" in html
+    assert "Newest record: <strong>2026-12-09 05:17:00</strong> UTC" in html
 
 
 def test_markup_in_the_embedded_data_is_escaped(tmp_path):
@@ -113,7 +120,7 @@ def test_since_counts_back_through_records_of_the_same_state(tmp_path):
     b = stored(time_utc="2026-12-08T05:17:00Z")
     c = stored(time_utc="2026-12-09T05:17:00Z")
     html, _ = build(tmp_path, [a, b, c])
-    assert "Same status since 2026-12-08T05:17:00Z" in html
+    assert "Same status since 2026-12-08 05:17:00 UTC" in html
 
 
 def test_the_builder_refuses_an_entry_without_told(tmp_path, tree):

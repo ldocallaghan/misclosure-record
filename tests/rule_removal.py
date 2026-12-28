@@ -82,7 +82,7 @@ REMOVALS = [
         R2,
         "the page does not state the time of the newest record",
         "misclosure_record/page.py",
-        '"newest": esc(newest or "none"),',
+        '"newest": esc(display_time(newest) if newest else "none"),',
         '"newest": "",',
     ),
     (

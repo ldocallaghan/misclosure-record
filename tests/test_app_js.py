@@ -61,6 +61,12 @@ def test_gaps_continue_to_today_when_runs_stop():
     assert js("app.daysSince('2026-12-01T05:17:00Z', new Date('2026-12-09T12:00:00Z'))") == 8
 
 
+def test_history_axis_labels_the_first_and_last_utc_days():
+    ticks = js("app.dateTicks(new Date('2026-12-28T00:01:00Z'), 60)")
+    assert ticks[0] == {"column": 1, "label": "30 Oct"}
+    assert ticks[-1] == {"column": 60, "label": "28 Dec"}
+
+
 def day_cells(data: dict, count: int) -> str:
     return f"app.cells({json.dumps(data)}, new Date('2026-12-09T23:00:00Z'), {count})"
 

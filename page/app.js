@@ -64,14 +64,32 @@ function daysSince(newest, today) {
   return Math.round((b - a) / 86400000);
 }
 
+// Label the shared UTC scale without crowding the individual day links.
+function dateTicks(today, count) {
+  const days = lastDays(today, count);
+  const step = Math.ceil(count / 6);
+  const format = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  return days.flatMap((day, i) => {
+    if (i !== 0 && i !== count - 1 && (i % step !== 0 || count - i < step / 2)) return [];
+    return [{ column: i + 1, label: format.format(new Date(day)) }];
+  });
+}
+
 function draw(doc, data, today) {
+  const dates = doc.getElementById("dates");
+  dates.style.gridTemplateColumns = "repeat(" + data.days + ", 1fr)";
+  for (const tick of dateTicks(today, data.days)) {
+    const label = doc.createElement("span");
+    label.style.gridColumn = tick.column;
+    label.textContent = tick.label;
+    dates.appendChild(label);
+  }
   for (const strip of doc.querySelectorAll("[data-track]")) {
     const days = data.tracks[strip.getAttribute("data-track")] || {};
     strip.style.gridTemplateColumns = "repeat(" + data.days + ", 1fr)";
     for (const c of cells(days, today, data.days)) {
       const el = doc.createElement(c.file ? "a" : "span");
       if (c.file) el.setAttribute("href", "records/" + c.file);
-      el.setAttribute("role", "listitem");
       el.className = "cell " + c.state + (c.changed.length ? " changed" : "") + (c.mixed ? " mixed" : "");
       const text = title(c);
       el.setAttribute("title", text);
@@ -79,10 +97,19 @@ function draw(doc, data, today) {
       strip.appendChild(el);
     }
   }
+  doc.querySelector(".history").hidden = false;
+  const timeline = doc.querySelector(".timeline");
+  timeline.scrollLeft = timeline.scrollWidth;
+  // Keep keyboard focus clear of the sticky track names on narrow screens.
+  timeline.addEventListener("focusin", (event) => {
+    if (event.target.matches("a.cell")) {
+      event.target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  });
   const age = doc.getElementById("age");
   const n = daysSince(data.newest, today);
   if (age && n !== null) {
-    age.textContent = n === 0 ? "That is today." : n === 1 ? "That is 1 day ago." : "That is " + n + " days ago.";
+    age.textContent = n === 0 ? "Today" : n === 1 ? "1 day ago" : n + " days ago";
     if (n > 1) age.className = "stale";
   }
 }
@@ -93,5 +120,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { lastDays, cells, title, daysSince };
+  module.exports = { lastDays, cells, title, daysSince, dateTicks };
 }
