@@ -230,8 +230,8 @@ REMOVALS = [
         "an existing record file is written over",
         "misclosure_record/assemble.py",
         '    if path.exists():\n        raise AppendOnlyError(f"{path} exists; records are only added")\n'
-        '    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open("x", encoding="utf-8")',
-        '    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open("w", encoding="utf-8")',
+        '    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open("x", encoding="utf-8", newline="\\n")',
+        '    path.parent.mkdir(parents=True, exist_ok=True)\n    with path.open("w", encoding="utf-8", newline="\\n")',
     ),
     (
         R6,
