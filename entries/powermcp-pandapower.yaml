@@ -11,5 +11,10 @@ versions: [powermcp, mcp, pandapower, numba, pandas, numpy, scipy]
 tracks:
   release:
     package: powermcp
+    install: ["mcp>=2.4,<3"]
+    setup: &selectors
+      - ["{python}", "{root}/setup/powermcp.py", "{work}/misclosure/examples/powermcp-pandapower/cases.yaml"]
   main:
     package: powermcp
+    install: ["mcp>=2.4,<3"]
+    setup: *selectors

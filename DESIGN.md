@@ -1,78 +1,150 @@
-# Design
+# Methods and operation
 
-Each decision below has its reason.
+The unit of observation is one entry on one track in one run. A record describes the outcome of that experiment, the environment in which it ran and the control check shared by the run. The [reading guide](README.md#reading-a-record) gives worked examples.
 
-## Two tracks
+## Experimental design
 
-`release` installs the newest version on PyPI, which is what `pip install` gives a user that day. `main` installs the head of the default branch, which shows a fix before it is released. Both resolve every other package fresh, so a record moves when a dependency moves even when the server's own code does not. An entry may have one track. An entry with `held: true` is checked and then left out of the plan, the records and the page, until the line is removed. kite-mcp has one, `pinned`, at the commits misclosure's own CI uses.
+[record.yaml](record.yaml) specifies the misclosure revision. The runner checks out that revision for the comparison software, case definitions and reference programmes. The [entries](entries/) specify the server, Python version, extra packages, environment variables and setup commands. Each track resolves its own environment.
 
-Each entry names its Python: the highest version the project declares or tests. Records state the exact version installed.
+| Track | Server selection | Source of variation |
+| --- | --- | --- |
+| `release` | Install the exact version returned by the PyPI metadata endpoint. | New releases and changes in dependency resolution |
+| `main` | Resolve the default branch's HEAD and install that commit. | Changes in the development branch and dependencies |
+| `pinned` | Check out the specified commit and run the entry's setup commands. | Toolchain, runtime and dependency changes |
 
-## The canary
+The server and reference run in the same environment. They can still differ in how they construct, store and reload the model. The cases define the inputs, the calls and the quantities to compare.
 
-A record that says "every value equal" needs the same run to show that misclosure still reports a known fault. Each run runs misclosure's test server from `tests/fixtures/faults.yaml`, at the misclosure commit the tracks use. Its tools `grow_faulty` and `grow_short_json` give 31 known failures: one value 1 ulp off, and 30 doubles written with 15 significant digits. The canary holds when misclosure reports exactly those failures and no others, and the tool `grow` passes `examples/testserver/cases.yaml`. The list in `canary/expected.yaml` was written from a run, and is written again when `record.yaml` moves misclosure to another commit.
+- [KITE](https://github.com/ldocallaghan/misclosure/blob/036479f3df40444fef993b4e660fb1eadabb844b/examples/kite/cases.yaml) compares results from kite-mcp with a direct R calculation. The cases include scenarios that exercise error handling. The [entry](entries/kite-mcp.yaml) specifies the Rust server revision and the KITE revision installed by [setup/kite-r.R](setup/kite-r.R).
+- [pandapower](https://github.com/ldocallaghan/misclosure/tree/036479f3df40444fef993b4e660fb1eadabb844b/examples/powermcp-pandapower) calculates the reference on the network objects and writes JSON files for the server to load. Repeated power-flow calls retrieve selected bus, line and transformer results.
+- [PyPSA](https://github.com/ldocallaghan/misclosure/tree/036479f3df40444fef993b4e660fb1eadabb844b/examples/powermcp-pypsa) builds the reference in memory. PowerMCP saves and reloads the network through NetCDF. Both calculations use the same optimisation settings, including one HiGHS thread.
 
-If the canary does not hold, does not run, or its file is from another run, every record of the run is marked invalid. The page then shows no counts for that run.
+### PowerMCP response structure
 
-## The split of jobs
+The [18 December release record](records/powermcp-pypsa/release/20261218T111547Z.json) used MCP 2.3.0. The [19 December record](records/powermcp-pypsa/release/20261219T104410Z.json) used MCP 2.4.0 with the same PowerMCP release and misclosure revision. The inventories show several dependency changes. The first failing case reported `result does not exist`.
 
-A track job installs and runs code from repositories this record does not control. So:
+With MCP 2.4.1 and protocol version 2026-07-28, the server returned dictionary fields directly in the structured response. The pinned cases expected an enclosing `result` object. PyPSA needed that object to obtain a saved network path. The pandapower cases looked for fields under the same object and reported missing values.
 
-- the `plan`, `canary` and `track` jobs have `contents: read` and no other permission, reference no secret, and check out with `persist-credentials: false`, so no token is left in `.git/config`;
-- each track job uploads `record.json` and `inventory.txt` as an artefact;
-- the `commit` job has `contents: write` and runs no server code. It reads each artefact as untrusted text: a size limit, then JSON without `NaN` or `Infinity`, then an exact set of keys, a type and a range or pattern for each value, a length limit on each string, and no control characters. The counts of a complete record must add up. It then writes the checked values again with `json.dumps`; it never copies the file;
-- the `pages` job builds the page from `records/` and escapes every string. The data for the strips is embedded as JSON with `<`, `>` and `&` escaped. The page sets a Content Security Policy of `default-src 'none'`, with scripts and styles from its own origin only.
+The [PowerMCP setup step](setup/powermcp.py) updates the selectors in the track's temporary checkout. For example, `pf_net.result.network_file` becomes `pf_net.network_file` and `result.results.converged` becomes `results.converged`. The inputs, reference calculations and comparison rules retain their original definitions. Both PowerMCP entries require MCP 2.4 or later within major version 2. The resolver still selects the installed version.
 
-A track job can still write a record that is false about its own run. The split stops a server from changing other records, the page, the workflows or the repository's history, and from reading a secret. It does not stop a server's code from changing the record of its own track before the upload. Nothing within the same job can stop that, and the design accepts the limit. Anyone can repeat a track on the versions its record lists.
+A local check with Python 3.14.4, MCP 2.4.1, PyPSA 1.2.4 and pandapower 3.5.6 reproduced the PyPSA interruption with the original selectors. With the revised selectors, the following cases completed on Windows.
 
-## Complete or not complete
+| PowerMCP source | PyPSA | pandapower |
+| --- | --- | --- |
+| PyPI 0.5.1 | 51 of 55 exact, four type differences | 465 of 465 exact |
+| [Development revision c696ed3](https://github.com/Power-Agent/PowerMCP/commit/c696ed3598fed90745877f0ff78741b0485a9da8) | 55 of 55 exact | 465 of 465 exact |
 
-A record is complete only when misclosure wrote its report and every case in the case file is in it with no case stopped early. Each stage that can fail has a name: `misclosure`, `resolve`, `environment`, `setup`, `install`, `inventory`, `conform`, `report`, and `collect` for a track whose artefact is missing or rejected. The commit job writes a record that is not complete for every expected track without an accepted artefact, so a failed job leaves a record of its failure.
+These checks establish the effect of the selector change in the tested environments. The scheduled results depend on the versions resolved on each run. Historical JSON files retain their original counts and status.
 
-Tool calls that fail do not make a run incomplete. They are a result, and the record counts them.
+## Counting comparisons
 
-## What a record holds
+The [runner](misclosure_record/runner.py) reads misclosure's `conformance.json`. A case counts as completed when the report contains its ID and the case has no terminating error. A failed check or tool call can occur in a completed case. A terminating setup error makes the track incomplete.
 
-See the README for the fields. Two choices need a reason:
+For a complete report, the following identities apply.
 
-- **Values compared** is misclosure's total over three kinds of value: table cells, scalars, and other checks (equality, presence, and the keys of a table or object). The record keeps each kind, and the table cells by tool, so the page can say what its figure counts. For kite-mcp this total is larger than the 17,394 table cells that misclosure's own CI checks through `get_table`: the record also counts the cells from `run_scenario`, the scalars of each run's info block, and the other checks.
-- **Values equal** is not a figure misclosure prints. The record takes it as values compared, less values within a declared tolerance, less failures of kind `value`, `type` and `json_precision`. misclosure counts each compared value once and gives each of those failures for one compared value. Other kinds (`missing`, `extra`, `duplicate`, `client`) are counted apart, because they do not stand for one compared value. Tool call failures are counted from failures of kind `error`. misclosure's report leaves out the setup steps when they have no failure, so the record does not give a total of calls.
-- **The full package list** is stored once per distinct list, in `records/inventory/<sha256>.txt`, and each record holds the hash. The misclosure line in the list names the repository and commit from `record.yaml`, because misclosure is installed from a local clone.
+```text
+values_compared = table_cells + scalars + other_checks
+values_equal    = values_compared - values_within_tolerance
+                  - value failures - type failures - json_precision failures
+```
 
-## Gaps
+The first identity describes what the cases counted. The second derives exact agreement from the reported totals. For numeric comparisons, exact agreement uses the representation checked by misclosure. The total also includes equality, presence and key checks. A comparison accepted within a declared tolerance has its own count.
 
-The page does not decide which days had a run. The builder embeds the newest record of each day, and the reader's browser draws the last 60 days ending on its own date. A day without a record, after the track's first record, is a gap, even when the workflow has stopped and the page has not been built since. A day before the track's first record is drawn as before the first record, so a new track does not look like one that stopped. The page also states the time of the newest record, and how many days before today it was.
+| Field | Interpretation |
+| --- | --- |
+| `table_cells_by_call` | Table cells grouped by tool. A tool can also contribute scalars or other checks. |
+| `values_not_equal` | Compared values with a difference in value, type or JSON precision. Each such failure accounts for one comparison. |
+| `other_failures` | Missing, extra or duplicate data and client-side discrepancies. These counts can exceed the number of comparisons. |
+| `calls_failed`, `first_failed_call` | Tool-call failures reported by misclosure and the location and message of the first one. A case-level error is recorded separately. |
 
-## A change of versions
+The archive stores aggregate counts. For individual differences, inspect the conformance report from a repeat run. Successful setup calls may be absent from the report, so the record provides no total call count.
 
-The builder compares each record with the one before it on the same track: the server's version or commit, and each package named in the entry. When any differ, the day is marked and the cell's title lists the change. The full list is in the inventory file, by hash.
+## Control check
 
-## How long records are kept
+The [canary](misclosure_record/canary.py) runs the pinned misclosure test server against two case files.
 
-Records are kept for good. In the two local runs of 9 December 2026 a record file was 1,433 bytes on average and an inventory 1,685 bytes, and an inventory is stored once until its list changes. Seven tracks a day for a year would be 2,555 records, about 3.7 MB at that size. GitHub recommends source repositories of at most 1 GB and published sites of at most 1 GB ([limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)). The page shows 60 days; the files hold the rest.
+1. `tests/fixtures/faults.yaml` introduces a one-unit error in the last place in `grow_faulty` and writes doubles with 15 significant digits in `grow_short_json`. The [expected signatures](canary/expected.yaml) identify 31 failures by case, kind and location.
+2. `examples/testserver/cases.yaml` checks the unmodified `grow` tool. All control checks must pass.
 
-Artefacts are kept for 7 days (`retention-days: 7`). Their contents are in the commit.
+The set of observed signatures must match the expected set. The assembler also checks the run ID. A missing, rejected or failed canary invalidates every track record from that run. Invalidity takes precedence over completeness when the page assigns a status.
 
-## The schedule
+The control establishes that these faults were detected in the test server. It provides limited evidence about the comparison procedure. Each track still needs its own case and environment checks.
 
-The workflow runs at 05:17 UTC. GitHub's documentation says the `schedule` event "can be delayed during periods of high loads" and that "High load times include the start of every hour" ([events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). A run that is delayed past midnight UTC, or dropped, shows as a gap.
+## Collection and provenance
 
-### Scheduled workflows and 60 days without activity
+The [Record workflow](.github/workflows/record.yml) runs on Ubuntu 24.04. Each action is pinned to a commit. The jobs use separate permissions.
 
-The same page says: "In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days." The page on [disabling and enabling a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows) says the same, and that `gh workflow enable` turns it on again.
+| Job | Responsibility |
+| --- | --- |
+| `plan` | Validate entries, construct the matrix and decide whether the run is due. |
+| `canary` | Run the control check and upload its result. |
+| `track` | Resolve the server, install the environment, run the cases and upload the record and available inventory. Each track runs in its own job. |
+| `commit` | Validate artefacts, apply the canary verdict, append the records and push to `main`. |
+| `pages` | Build from the committed archive and deploy to GitHub Pages. |
 
-GitHub's documentation does not define repository activity for this rule, and does not say whether commits pushed by a workflow with `GITHUB_TOKEN` count. It does say that events triggered by `GITHUB_TOKEN`, other than `workflow_dispatch` and `repository_dispatch`, "do not create workflow runs" ([events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). So the record's own daily commits cannot be counted on to keep the schedule on.
+The first three jobs have read-only repository access, receive no repository secrets and discard checkout credentials. The write job runs the repository's [assembler](misclosure_record/assemble.py) without installing server packages. It validates untrusted artefacts against the [schema](misclosure_record/schema.py), checks the entry, track and run ID, verifies inventory hashes and serialises the accepted data again.
 
-What the design does:
+A server can influence its own job's output before upload. Schema validation establishes the format and consistency of the submitted data. Independent repetition is the check on the scientific content.
 
-- if the schedule is turned off, no record is written, and every page view shows the gap from the reader's date, with the age of the newest record;
-- the README gives the command to turn it on again;
-- any commit or merge to the repository by its owner within each 60 days is activity of the kind the documentation names, but this is not checked by the workflow.
+| Location | Contents |
+| --- | --- |
+| `records/<entry>/<track>/<timestamp>.json` | One track observation, with UTC timestamp, server revision, Python and selected package versions, tool versions where available, and the misclosure and collector revisions |
+| `records/canary/<timestamp>.json` | Control outcome for the run identified by `run_id` |
+| `records/inventory/<sha256>.txt` | Sorted Python package inventory, stored once per distinct byte sequence. The misclosure entry identifies its source revision. |
 
-## Cost
+The assembler creates new files exclusively. A missing or rejected track artefact produces an incomplete record at stage `collect`. Earlier stages identify failures in `misclosure`, `resolve`, `environment`, `setup`, `install`, `inventory`, `conform` or `report`. The repository retains the records. Actions artefacts have a seven-day retention setting.
 
-GitHub's documentation says "The use of standard GitHub-hosted runners is free" in public repositories, and for GitHub Pages ([billing for GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)). GitHub Free includes "GitHub Pages in public repositories" ([GitHub's plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)). The workflows use `ubuntu-24.04`, a standard runner. Nothing in this design is paid for.
+The [page builder](misclosure_record/page.py) uses the configured entries and stored observations. It escapes record text and embeds the daily history for the [browser script](page/app.js). The browser uses its current UTC date to draw gaps even when the last deployment is old. The *same status since* date marks the start of the latest sequence of records in that category. Counts and versions can vary within a category.
 
-## Versions
+## Schedule and recovery
 
-Each action is pinned to a commit, with its release in a comment. misclosure is pinned to a commit in `record.yaml`. The servers and their dependencies are not pinned: following them is the purpose of the record.
+The workflow requests starts at **05:17, 11:17 and 17:17 UTC**. GitHub can delay or drop a scheduled start. The [guard](misclosure_record/guard.py) checks the newest record for each active track on the current UTC date. If all are complete and valid, the scheduled run ends after planning. Otherwise all tracks run again. A complete record with discrepancies satisfies the guard.
+
+A manual dispatch runs the whole experiment. Use the default branch for a production dispatch. The commit job pushes to `main` and the page job publishes the resulting archive.
+
+| Observation | Where to investigate |
+| --- | --- |
+| The workflow succeeded but a track is incomplete or invalid | Read the Actions summary and the JSON record. Check `stage_error` or the matching canary. The workflow can successfully publish a failed experiment. |
+| A later slot ran the full matrix | Inspect the preceding records for an incomplete or invalid track, a missing day or an unreadable record. |
+| The Actions run failed | Inspect the first failed job. Check whether the commit reached `main` before retrying. A deployment failure can leave the archive ahead of the page. |
+| No scheduled runs appear | Check the workflow's enabled state and GitHub's [schedule rules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Public repositories can have schedules disabled after 60 days without activity. |
+
+From an authenticated checkout, inspect recent runs and the failed steps of a selected run.
+
+```bash
+gh run list --workflow record.yml --limit 10
+gh run view RUN_ID --log-failed
+```
+
+To re-enable a disabled schedule, use `gh workflow enable record.yml`. To collect a new observation immediately, use `gh workflow run record.yml --ref main`.
+
+## Running the experiments
+
+Use a Linux environment with Git and uv. The runner expects the POSIX virtual environment layout. The full run also needs R 4.6.2, Rust and Cargo for kite-mcp. The setup commands install and execute third-party software. Use a disposable environment without credentials.
+
+Run from the root of a clean checkout. Use a separate output directory for local observations.
+
+```bash
+uv sync --locked
+uv run --locked python -m misclosure_record local --records local/records --work local/work
+uv run --locked python -m misclosure_record build-page --records local/records --out local/site
+```
+
+Set `MISCLOSURE_SOURCE` to a local clone or a URL to change the clone source. It must contain the commit in `record.yaml`. The run directory under `local/work` contains the track reports and server logs.
+
+For a single track, use `run-track` with a fresh work directory. Its output is a track artefact before the canary stamp and assembly.
+
+```bash
+uv run --locked python -m misclosure_record run-track \
+  --entry powermcp-pypsa --track release --run-id local-pypsa \
+  --work local/pypsa-work --out local/pypsa-out
+```
+
+For a historical comparison, check out the collector revision in `record_commit` and recover the original server revision and inventory. The normal `release` and `main` commands resolve current sources. To repeat a historical installation, specify the recorded server revision and dependency versions in a separate environment. Compare Python, toolchain and package versions before interpreting any change. An inventory records installed packages and does not guarantee identical binaries or system libraries.
+
+## Adding an entry
+
+1. Add the reference programme and cases to misclosure. Set `record.yaml` to the full commit containing them. When changing that revision, review the control results against [the expected signatures](canary/expected.yaml).
+2. Add `entries/<id>.yaml` using an [existing entry](entries/powermcp-pypsa.yaml) as a template. Match the filename to the ID. Specify the GitHub repository, case path, Python version, tracks and packages whose versions the page should display.
+3. For a repository owned by another account, include `told` with the issue or pull request in that repository where its maintainers were informed. The configuration loader checks the URL and repository identity.
+4. Use `held: true` to validate an entry while excluding it from the plan and page. Remove that line to activate the entry.
+5. Check the plan, run the [tests](README.md#tests-and-maintenance) and inspect a local record and its conformance report before enabling scheduled collection.

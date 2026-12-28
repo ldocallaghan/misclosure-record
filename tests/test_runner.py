@@ -6,8 +6,38 @@ import pytest
 
 from misclosure_record.runner import StageError, apply_report, counts_from_report
 from misclosure_record.schema import check_record
+from setup.powermcp import adapt_selectors
 
 from .conftest import artefact, ids, report
+
+
+def test_powermcp_direct_results_preserve_inputs_and_reference_paths():
+    cases = """
+    each: {values: ["${pf_net.result.network_file}", "${opt_net.result.network_file}"]}
+    arguments: {network_name: "${pf_net.result.network_file}"}
+    checks:
+      - value: {output: result.buses, reference: result.expected}
+      - value: {output: 'result.results.bus_results.vm_pu["${i}"]', reference: vm}
+      - value: {output: "result.lines.${ln}.p0", reference: p0}
+      - absent: result.lines
+    """
+    assert (
+        adapt_selectors(cases)
+        == """
+    each: {values: ["${pf_net.network_file}", "${opt_net.network_file}"]}
+    arguments: {network_name: "${pf_net.network_file}"}
+    checks:
+      - value: {output: buses, reference: result.expected}
+      - value: {output: 'results.bus_results.vm_pu["${i}"]', reference: vm}
+      - value: {output: "lines.${ln}.p0", reference: p0}
+      - absent: lines
+    """
+    )
+
+
+def test_powermcp_rejects_an_unexpected_case_format():
+    with pytest.raises(ValueError, match="expected wrapped PowerMCP selectors"):
+        adapt_selectors("output: buses")
 
 
 def test_counts_are_read_from_the_report_with_failed_calls():

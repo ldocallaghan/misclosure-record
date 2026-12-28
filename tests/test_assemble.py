@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from misclosure_record.__main__ import main
 from misclosure_record.assemble import AppendOnlyError, assemble
 from misclosure_record.config import load_entries, load_settings
 from misclosure_record.schema import SCHEMA_VERSION, dump
@@ -40,7 +41,7 @@ def put(artifacts: Path, name: str, files: dict[str, str]) -> None:
     d = artifacts / name
     d.mkdir(parents=True, exist_ok=True)
     for k, v in files.items():
-        (d / k).write_text(v)
+        (d / k).write_bytes(v.encode())
 
 
 def setup(tmp_path: Path, canary_valid: bool | None = True):
@@ -100,6 +101,17 @@ def test_an_inventory_that_does_not_match_its_hash_is_rejected(tmp_path):
     assert not r["complete"] and "hash" in r["stage_error"]
 
 
+def test_summary_reports_incomplete_tracks_without_publishing_counts(tmp_path, monkeypatch, capsys):
+    _, _, artifacts, records = setup(tmp_path)
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    main(["assemble", "--artifacts", str(artifacts), "--records", str(records), "--run-id", RUN])
+    assert "::warning::powermcp-pypsa/release - Incomplete at collect" in capsys.readouterr().out
+    assert "| powermcp-pypsa/release | Incomplete at collect | - | - | - | - | - |" in (
+        summary.read_text()
+    )
+
+
 def test_a_matching_inventory_is_stored_once_by_its_hash(tmp_path):
     s, entries, art, records = setup(tmp_path)
     rec = artefact(run_id=RUN)
@@ -112,7 +124,7 @@ def test_a_matching_inventory_is_stored_once_by_its_hash(tmp_path):
     assemble(art, records, RUN, entries, s)
     assert (
         records / "inventory" / f"{rec['inventory_sha256']}.txt"
-    ).read_text() == "pypsa==1.4.0\n"
+    ).read_bytes() == b"pypsa==1.4.0\n"
 
 
 def test_a_canary_that_did_not_hold_makes_every_record_of_the_run_invalid(tmp_path):
