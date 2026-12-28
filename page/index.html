@@ -1,31 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8f7">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>misclosure record</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-<h1>misclosure record</h1>
-<p><a href="https://github.com/ldocallaghan/misclosure">misclosure</a> compares selected outputs from scientific model servers with direct calculations in the same environment. Each track follows a release, a development branch or a fixed revision. The results apply to the cases and versions tested.</p>
-<p class=newest>Newest record: <strong>{{newest}}</strong> UTC. <span id=age></span></p>
-<p class=canary>{{canary}}</p>
-{{banner}}
-<details><summary>How to read the strips</summary>
-<p>Each strip has one cell per day for the last {{days}} days, newest on the right. A cell shows the newest record of that day. Gaps are worked out in your browser from today's date.</p>
-<ul class=legend>{{legend}}</ul>
-<p>A complete record covers every expected case. Exact agreement requires all comparisons to match exactly and no failures. The canary tests the comparison software against known faults and a passing control. A failed or missing canary invalidates the run.</p>
-</details>
-</header>
 <main>
-<noscript><p class=banner>The strips are drawn in your browser from the list of records, so that a day with no record shows as a gap. They need JavaScript. The newest record of each track is shown below without it.</p></noscript>
-{{entries}}
+<header>
+  <div class="heading">
+    <div>
+      <p class="eyebrow">Scientific model conformance</p>
+      <h1>misclosure record</h1>
+      <p class="subtitle">Selected server outputs compared with direct model calculations in the same environment.</p>
+    </div>
+    <nav aria-label="Documentation">
+      <a href="https://github.com/ldocallaghan/misclosure-record#reading-a-record">Reading guide</a>
+      <a href="https://github.com/ldocallaghan/misclosure-record/blob/main/DESIGN.md">Methods</a>
+      <a href="https://github.com/ldocallaghan/misclosure-record">Repository</a>
+    </nav>
+  </div>
+  <div class="run-status">
+    <p class="canary">{{canary}}</p>
+    <p class="newest">Newest record: <strong>{{newest}}</strong> UTC <span id="age"></span></p>
+  </div>
+  {{banner}}
+</header>
+
+<section class="panel" aria-labelledby="latest-title">
+  <div class="panel-heading">
+    <h2 id="latest-title">Latest results</h2>
+    <span>Expand a track for counts and versions</span>
+  </div>
+  <div class="row labels" aria-hidden="true">
+    <span>Server / track</span><span>Revision</span><span>Status</span>
+    <span>Cases</span><span>Exact / compared</span><span>Failures</span>
+  </div>
+  {{entries}}
+</section>
+
+<section class="panel history" hidden aria-labelledby="history-title">
+  <div class="panel-heading">
+    <h2 id="history-title">Daily history</h2>
+    <span>Last {{days}} days · UTC</span>
+  </div>
+  <div class="timeline" role="region" aria-label="Daily records by track" tabindex="0">
+    <div class="history-row axis" aria-hidden="true">
+      <span></span><div id="dates"></div>
+    </div>
+    {{history}}
+  </div>
+  <ul class="legend">{{legend}}</ul>
+</section>
+<noscript><p>Enable JavaScript to see the daily history. The latest results are available above.</p></noscript>
+<footer>
+  <p>Select a recorded day to open its latest JSON record. Results apply to the cases and versions tested.</p>
+  <a href="https://github.com/ldocallaghan/misclosure">misclosure</a>
+</footer>
 </main>
-<footer><p>Each dated result links to its JSON record. See the <a href="https://github.com/ldocallaghan/misclosure-record#reading-a-record">reading guide</a> and <a href="https://github.com/ldocallaghan/misclosure-record/blob/main/DESIGN.md">methods</a>.</p></footer>
 <script id=data type="application/json">{{data}}</script>
 <script src="app.js"></script>
 </body>

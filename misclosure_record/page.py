@@ -128,6 +128,11 @@ def since(records: list[dict[str, Any]]) -> str | None:
     return first["time_utc"]
 
 
+def display_time(timestamp: str) -> str:
+    """Display a schema-checked UTC timestamp with the zone labelled separately."""
+    return timestamp.removesuffix("Z").replace("T", " ")
+
+
 def counts_html(r: dict[str, Any]) -> str:
     ne = r["values_not_equal"]
     of = r["other_failures"]
@@ -155,14 +160,42 @@ def counts_html(r: dict[str, Any]) -> str:
     return f"<table class=counts>{out}</table>"
 
 
+def track_name(td: TrackData) -> str:
+    return f"<span class=name>{esc(td.entry.name)} <small>{esc(td.track)}</small></span>"
+
+
 def latest_html(td: TrackData) -> str:
+    """Keep the latest status visible and disclose the full record on demand."""
+    name = track_name(td)
     if not td.records:
-        return "<p>No record yet.</p>"
+        return f"<div class='row empty'>{name}<span>No record yet</span></div>"
     path, r = td.records[-1]
     s = state(r)
+    server = r["server"]
+    what = server["version"] or (server["commit"] or "")[:12] or "unknown"
+    status = {
+        "equal": "Exact agreement",
+        "differs": "Differences",
+        "incomplete": "Incomplete",
+        "invalid": "Invalid",
+    }[s]
+    cases = exact = failures = "&ndash;"
+    if s in ("equal", "differs"):
+        cases = f"{r['cases_run']} / {r['cases_expected']}"
+        exact = f"{r['values_equal']:,} / {r['values_compared']:,}"
+        failed = sum(r["values_not_equal"].values()) + sum(r["other_failures"].values())
+        failures = f"{failed + r['calls_failed']:,}"
+    summary = (
+        f"<summary class='row {s}'>{name}<span class=revision>{esc(what)}</span>"
+        f"<span class='status {s}'>{status}</span>"
+        f"<span class=cases>{cases}</span><span class=exact>{exact}</span>"
+        f"<span class=failures>{failures}</span><span class=arrow aria-hidden=true></span>"
+        "</summary>"
+    )
     head = (
-        f"<p class=latest><span class='swatch {s}'></span> Newest record, "
-        f"<a href='records/{esc(path)}'>{esc(r['time_utc'])}</a>: {esc(LABELS[s])}.</p>"
+        f"<p class=latest><a href='records/{esc(path)}'>JSON record</a> "
+        f"<time datetime='{esc(r['time_utc'])}'>{esc(display_time(r['time_utc']))} UTC</time>"
+        "</p>"
     )
     if s == "invalid":
         body = f"<p>{esc(r['canary']['reason'] or 'The canary did not hold.')}</p>"
@@ -170,10 +203,10 @@ def latest_html(td: TrackData) -> str:
         body = f"<p>Stage <code>{esc(r['stage'])}</code>: {esc(r['stage_error'])}</p>"
     else:
         start = since([x for _, x in td.records])
-        body = f"<p>Same status since {esc(start)}.</p>" + counts_html(r)
-    server = r["server"]
-    what = server["version"] or (server["commit"] or "")[:12] or "unknown"
-    pkgs = ", ".join(f"{k} {v}" for k, v in r["packages"].items())
+        body = f"<p>Same status since {esc(display_time(start))} UTC.</p>" + counts_html(r)
+    pkgs = ", ".join(
+        f"{k} {v}" for k, v in r["packages"].items() if k not in ("misclosure", server["package"])
+    )
     tools = "; ".join(f"{k}: {v}" for k, v in r["tools"].items())
     facts = [
         ("Server", f"{server['package'] or td.entry.id} {what} ({server['source']})"),
@@ -194,7 +227,15 @@ def latest_html(td: TrackData) -> str:
             f"<dd><a href='records/inventory/{esc(r['inventory_sha256'])}.txt'>"
             f"{esc(r['inventory_sha256'][:16])}</a></dd>",
         )
-    return head + body + f"<dl class=facts>{dl}</dl>"
+    entry = td.entry
+    links = f"<a href='{esc(entry.repository)}'>Server repository</a>"
+    if entry.told:
+        links += f" <a href='{esc(entry.told)}'>Maintainer notification</a>"
+    return (
+        f"<details class=track>{summary}<div class=detail>"
+        f"<section>{head}{body}</section><section><h3>Environment</h3>"
+        f"<dl class=facts>{dl}</dl><p class=links>{links}</p></section></div></details>"
+    )
 
 
 def embed(data: Any) -> str:
@@ -216,30 +257,16 @@ def build(
     all_records = [r for td in tracks for _, r in td.records]
     newest = max((r["time_utc"] for r in all_records), default=None)
     data: dict[str, Any] = {"days": settings.days, "newest": newest, "tracks": {}}
-    sections = []
-    for e in entries:
-        parts = []
-        for td in [t for t in tracks if t.entry.id == e.id]:
-            key = f"{e.id}/{td.track}"
-            days, _ = track_days(td)
-            data["tracks"][key] = days
-            parts.append(
-                f"<section class=track><h3>Track <code>{esc(td.track)}</code></h3>"
-                f"<div class=strip data-track='{esc(key)}' role=list "
-                f"aria-label='{esc(e.name)}, {esc(td.track)}, last {settings.days} days'></div>"
-                f"{latest_html(td)}</section>"
-            )
-        told = (
-            f" Maintainer notification in <a href='{esc(e.told)}'>"
-            f"{esc(e.told.split('github.com/')[1])}</a>."
-            if e.told
-            else ""
-        )
-        sections.append(
-            f"<article class=entry><h2>{esc(e.name)}</h2>"
-            f"<p class=repo><a href='{esc(e.repository)}'>{esc(e.repository)}</a>.{told}</p>"
-            + "".join(parts)
-            + "</article>"
+    history = []
+    for td in tracks:
+        key = f"{td.entry.id}/{td.track}"
+        days, _ = track_days(td)
+        data["tracks"][key] = days
+        history.append(
+            f"<div class=history-row>{track_name(td)}"
+            f"<div class=strip data-track='{esc(key)}' role=group "
+            f"aria-label='{esc(td.entry.name)}, {esc(td.track)}, last {settings.days} days'>"
+            "</div></div>"
         )
 
     if canaries:
@@ -247,8 +274,8 @@ def build(
         if c["valid"]:
             seen = c["faults"]["failures_seen"]
             canary_text = (
-                f"Latest canary ({esc(c['time_utc'])}) detected exactly the {seen} expected "
-                "failures and passed the control cases."
+                f"<strong>Canary passed</strong> {seen} expected faults detected. "
+                "Control cases passed."
             )
         else:
             canary_text = (
@@ -271,12 +298,13 @@ def build(
     )
 
     values = {
-        "newest": esc(newest or "none"),
+        "newest": esc(display_time(newest) if newest else "none"),
         "days": esc(settings.days),
         "canary": canary_text,
         "banner": banner,
         "legend": legend,
-        "entries": "".join(sections),
+        "entries": "".join(latest_html(td) for td in tracks),
+        "history": "".join(history),
         "data": embed(data),
     }
     template = (STATIC / "index.html").read_text()
